@@ -1,17 +1,44 @@
 package com.example.backend.entity;
 
+import java.time.LocalDateTime;
+
 public class User {
-    private int id;
-    private String name;
-    private int age;
+    private Integer id;
+    private String username;
+    private String password;
+    private String userType;
+    private String realName;
+    private String phone;
+    private String userProfile;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
 
-    // Getter & Setter
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public User() {}
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    public int getAge() { return age; }
-    public void setAge(int age) { this.age = age; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+
+    public String getUserType() { return userType; }
+    public void setUserType(String userType) { this.userType = userType; }
+
+    public String getRealName() { return realName; }
+    public void setRealName(String realName) { this.realName = realName; }
+
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+
+    public String getUserProfile() { return userProfile; }
+    public void setUserProfile(String userProfile) { this.userProfile = userProfile; }
+
+    public LocalDateTime getCreateTime() { return createTime; }
+    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
+
+    public LocalDateTime getUpdateTime() { return updateTime; }
+    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
 }

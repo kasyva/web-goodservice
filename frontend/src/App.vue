@@ -1,26 +1,56 @@
 <template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="Welcome to Your Vue.js App"/>
+  <el-container>
+    <el-header v-if="showHeader">
+      <Navbar @update:user="currentUser = $event" />
+    </el-header>
+    <el-main>
+      <router-view @update:user="currentUser = $event" />
+    </el-main>
+  </el-container>
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
+import Navbar from './components/Navbar.vue'
 
 export default {
   name: 'App',
   components: {
-    HelloWorld
+    Navbar
+  },
+  data() {
+    return {
+      currentUser: null
+    }
+  },
+  computed: {
+    showHeader() {
+      return this.$route.path !== '/login' && this.$route.path !== '/register'
+    }
   }
 }
 </script>
 
 <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
+  min-height: 100vh;
+}
+
+.el-header {
+  padding: 0;
+  background: #409EFF;
+}
+
+.el-main {
+  min-height: calc(100vh - 60px);
 }
 </style>
