@@ -65,3 +65,4 @@ public class SuccessfulService {
     public void setProvince(String province) { this.province = province; }
 }
 
+

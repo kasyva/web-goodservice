@@ -15,3 +15,4 @@ public interface ServiceTypeMapper {
     ServiceType findById(Integer id);
 }
 
+
