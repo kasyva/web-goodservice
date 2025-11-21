@@ -1,6 +1,5 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import LoginPage from '../views/LoginPage.vue'
-import RegisterPage from '../views/RegisterPage.vue'
 import HomePage from '../views/HomePage.vue'
 import ProfilePage from '../views/ProfilePage.vue'
 import MyRequestsPage from '../views/MyRequestsPage.vue'
@@ -12,7 +11,6 @@ import StatisticsPage from '../views/StatisticsPage.vue'
 const routes = [
     {path: '/', redirect: '/login'},
     {path: '/login', component: LoginPage},
-    {path: '/register', component: RegisterPage},
     {path: '/home', component: HomePage},
     {path: '/profile', component: ProfilePage},
     {path: '/my-requests', component: MyRequestsPage},

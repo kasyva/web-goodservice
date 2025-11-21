@@ -88,8 +88,10 @@ const handleLogin = async () => {
   });
 };
 
+const emit = defineEmits(["openRegister"]);
+
 const handleRegister = () => {
-  if (props.type === "user") router.push("/register");
+  if (props.type === "user") emit("openRegister");
 };
 </script>
 
