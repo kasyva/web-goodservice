@@ -7,11 +7,26 @@ import java.util.List;
 
 @Mapper
 public interface ServiceResponseMapper {
-    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title " +
+    @Select("SELECT sr.id, sr.request_id, sr.user_id, sr.description, sr.image_files, sr.video_files, sr.status, sr.create_time, sr.update_time, u.real_name, u.phone, u.username, req.title " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
             "WHERE sr.id = #{id}")
+    @Results({
+            @Result(property = "id", column = "id"),
+            @Result(property = "requestId", column = "request_id"),
+            @Result(property = "userId", column = "user_id"),
+            @Result(property = "description", column = "description"),
+            @Result(property = "imageFiles", column = "image_files"),
+            @Result(property = "videoFiles", column = "video_files"),
+            @Result(property = "status", column = "status"),
+            @Result(property = "createTime", column = "create_time"),
+            @Result(property = "updateTime", column = "update_time"),
+            @Result(property = "realName", column = "real_name"),
+            @Result(property = "phone", column = "phone"),
+            @Result(property = "username", column = "username"),
+            @Result(property = "title", column = "title")
+    })
     ServiceResponse findByIdWithDetails(Integer id);
 
     @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title " +
