@@ -8,26 +8,32 @@
     :router="false"
     @select="handleSelect"
   >
-    <!-- 服务需求（默认） -->
-    <el-menu-item index="service-requests">
+    <!-- 全部需要（默认） -->
+    <el-menu-item index="all-requests">
       <el-icon><Document /></el-icon>
-      <span class="menu-text">服务需求</span>
+      <span class="menu-text">全部需要</span>
+    </el-menu-item>
+
+    <!-- 全部服务 -->
+    <el-menu-item index="all-services"  v-if="loginType === 'system'">
+      <el-icon><Document /></el-icon>
+      <span class="menu-text">全部服务</span>
     </el-menu-item>
 
     <!-- 我需要 -->
-    <el-menu-item index="my-requests">
+    <el-menu-item index="my-requests" v-if="loginType === 'user'">
       <el-icon><List /></el-icon>
       <span class="menu-text">我需要</span>
     </el-menu-item>
 
     <!-- 我服务 -->
-    <el-menu-item index="my-services">
+    <el-menu-item index="my-services" v-if="loginType === 'user'">
       <el-icon><UserFilled /></el-icon>
       <span class="menu-text">我服务</span>
     </el-menu-item>
 
     <!-- 统计分析 -->
-    <el-menu-item index="statistics">
+    <el-menu-item index="statistics" v-if="loginType === 'system'">
       <el-icon><PieChart /></el-icon>
       <span class="menu-text">统计分析</span>
     </el-menu-item>
@@ -38,11 +44,6 @@
       <span class="menu-text">个人信息</span>
     </el-menu-item>
 
-    <!-- 退出系统 -->
-    <el-menu-item index="logout">
-      <el-icon><SwitchButton /></el-icon>
-      <span class="menu-text">退出</span>
-    </el-menu-item>
   </el-menu>
 </template>
 
@@ -52,8 +53,7 @@ import {
   List,
   UserFilled,
   PieChart,
-  User,
-  SwitchButton
+  User
 } from "@element-plus/icons-vue";
 
 export default {
@@ -63,13 +63,16 @@ export default {
     List,
     UserFilled,
     PieChart,
-    User,
-    SwitchButton
+    User
   },
   props: {
     activeIndex: {
       type: String,
-      default: "service-requests"
+      default: "all-requests"
+    },
+    loginType: {
+      type: String,
+      default: "user"
     }
   },
   emits: ["select"],

@@ -1,37 +1,39 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {createRouter, createWebHistory} from 'vue-router'
 import LoginPage from '../views/LoginPage.vue'
 import RegisterPage from '../views/RegisterPage.vue'
 import HomePage from '../views/HomePage.vue'
 import ProfilePage from '../views/ProfilePage.vue'
 import MyRequestsPage from '../views/MyRequestsPage.vue'
 import MyServicesPage from '../views/MyServicesPage.vue'
-import ServiceRequestsPage from '../views/ServiceRequestsPage.vue'
+import AllRequestsPage from '../views/AllRequestsPage.vue'
+import AllServicesPage from '../views/AllServicesPage.vue'
 import StatisticsPage from '../views/StatisticsPage.vue'
 
 const routes = [
-  { path: '/', redirect: '/login' },
-  { path: '/login', component: LoginPage },
-  { path: '/register', component: RegisterPage },
-  { path: '/home', component: HomePage },
-  { path: '/profile', component: ProfilePage },
-  { path: '/my-requests', component: MyRequestsPage },
-  { path: '/my-services', component: MyServicesPage },
-  { path: '/service-requests', component: ServiceRequestsPage },
-  { path: '/statistics', component: StatisticsPage }
+    {path: '/', redirect: '/login'},
+    {path: '/login', component: LoginPage},
+    {path: '/register', component: RegisterPage},
+    {path: '/home', component: HomePage},
+    {path: '/profile', component: ProfilePage},
+    {path: '/my-requests', component: MyRequestsPage},
+    {path: '/my-services', component: MyServicesPage},
+    {path: '/all-requests', component: AllRequestsPage},
+    {path: '/all-services', component: AllServicesPage},
+    {path: '/statistics', component: StatisticsPage}
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
-  routes
+    history: createWebHistory(),
+    routes
 })
 
 router.beforeEach((to, from, next) => {
-  const user = localStorage.getItem('user')
-  if (to.path !== '/login' && to.path !== '/register' && !user) {
-    next('/login')
-  } else {
-    next()
-  }
+    const user = localStorage.getItem('user')
+    if (to.path !== '/login' && to.path !== '/register' && !user) {
+        next('/login')
+    } else {
+        next()
+    }
 })
 
 export default router

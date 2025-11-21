@@ -67,7 +67,7 @@ export default {
           type: 'warning'
         }
       ).then(() => {
-        router.push('/login-page')
+        router.push('/login')
       }).catch(() => {
         // 取消无操作
       })

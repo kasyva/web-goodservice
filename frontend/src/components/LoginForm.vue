@@ -1,28 +1,30 @@
 <template>
-  <el-form :model="loginForm" :rules="rules" ref="loginFormRef">
-    <el-form-item :label="type === 'user' ? '用户名' : '管理员账号'" prop="username">
-      <el-input v-model="loginForm.username" :placeholder="usernamePlaceholder" />
+  <el-form :model="loginForm" :rules="rules" ref="loginFormRef" label-width="60px">
+    <el-form-item :label="type === 'user' ? '账号' : '账号'" prop="username">
+      <el-input v-model="loginForm.username" :placeholder="usernamePlaceholder"/>
     </el-form-item>
 
     <el-form-item label="密码" prop="password">
-      <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" />
+      <el-input v-model="loginForm.password" type="password" placeholder="请输入密码"/>
     </el-form-item>
 
-    <el-form-item>
-      <el-button type="primary" class="login-btn" @click="handleLogin">
+    <div class="login-btn">
+      <el-button type="primary" class="login-btn" style="width: 100px;" @click="handleLogin">
         登录
       </el-button>
+    </div>
 
+    <div class="register-btn">
       <el-button v-if="type === 'user'" @click="handleRegister">
         注册
       </el-button>
-    </el-form-item>
+    </div>
   </el-form>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
-import { useRouter } from "vue-router";
+import {ref, computed} from "vue";
+import {useRouter} from "vue-router";
 import {ElMessage} from "element-plus";
 import axios from "../axios";
 
@@ -48,7 +50,7 @@ const rules = {
 
 const usernamePlaceholder = computed(() =>
     props.type === "user"
-        ? "请输入用户名"
+        ? "请输入用户账号"
         : "请输入管理员账号"
 );
 
@@ -67,7 +69,12 @@ const handleLogin = async () => {
       const response = await axios.post("/auth/login", loginForm.value);
 
       if (response.data.success) {
-        localStorage.setItem("user", JSON.stringify(response.data.data));
+        // 把当前登录类型也一起存进去
+        const userData = {
+          ...response.data.data, // 后端返回的内容
+          type: props.type       // "user" 或 "system"
+        }
+        localStorage.setItem("user", JSON.stringify(userData));
         ElMessage.success("登录成功");
         router.push("/home");
       } else {
@@ -87,7 +94,16 @@ const handleRegister = () => {
 </script>
 
 <style scoped>
+
 .login-btn {
-  width: 100%;
+  margin-top: 5px;
+  display: flex;
+  justify-content: center;
+}
+
+.register-btn {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
 }
 </style>
