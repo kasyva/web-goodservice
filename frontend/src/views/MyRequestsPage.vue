@@ -54,6 +54,37 @@
         <el-form-item label="描述">
           <el-input v-model="form.description" type="textarea" :rows="4"></el-input>
         </el-form-item>
+        <el-form-item label="图片">
+          <el-upload
+            class="upload-demo"
+            :auto-upload="false"
+            :on-change="handleImageChange"
+            :on-remove="handleImageRemove"
+            :file-list="imageFileList"
+            list-type="picture"
+            accept="image/*"
+            :limit="1"
+          >
+            <el-button type="primary">点击上传图片</el-button>
+          </el-upload>
+        </el-form-item>
+        <el-form-item label="视频">
+          <el-upload
+            class="upload-demo"
+            :auto-upload="false"
+            :on-change="handleVideoChange"
+            :on-remove="handleVideoRemove"
+            :file-list="videoFileList"
+            list-type="text"
+            accept="video/*"
+            :limit="1"
+          >
+            <el-button type="primary">点击上传视频</el-button>
+          </el-upload>
+          <!-- <div v-if="videoFileList.length > 0" style="margin-top: 10px;">
+            <video :src="videoFileList[0].url" controls width="200"></video>
+          </div> -->
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="showDialog = false">取消</el-button>
@@ -76,12 +107,53 @@ const loading = ref(false)
 const showDialog = ref(false)
 const editingId = ref(null)
 const regions = ref([])
+const imageFileList = ref([])
+const videoFileList = ref([])
 const form = reactive({
   serviceType: '',
   regionId: '',
   title: '',
-  description: ''
+  description: '',
+  imageFiles: null,
+  videoFiles: null
 })
+
+const getBase64 = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.readAsDataURL(file)
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = error => reject(error)
+  })
+}
+
+const handleImageChange = async (file, fileList) => {
+  imageFileList.value = fileList
+  if (file.raw) {
+    form.imageFiles = await getBase64(file.raw)
+  } else {
+    form.imageFiles = null
+  }
+}
+
+const handleImageRemove = (file, fileList) => {
+  imageFileList.value = fileList
+  form.imageFiles = null
+}
+
+const handleVideoChange = async (file, fileList) => {
+  videoFileList.value = fileList
+  if (file.raw) {
+    form.videoFiles = await getBase64(file.raw)
+  } else {
+    form.videoFiles = null
+  }
+}
+
+const handleVideoRemove = (file, fileList) => {
+  videoFileList.value = fileList
+  form.videoFiles = null
+}
 
 const loadRequests = async () => {
   loading.value = true
@@ -113,13 +185,27 @@ const handleViewResponses = (row) => {
   router.push({ path: '/service-responses', query: { requestId: row.id } })
 }
 
-const handleEdit = (row) => {
+const handleEdit = async (row) => {
   editingId.value = row.id
-  form.serviceType = row.serviceType
-  form.regionId = row.regionId
-  form.title = row.title
-  form.description = row.description
-  showDialog.value = true
+  try {
+    const response = await axios.get(`/service-requests/${row.id}`)
+    if (response.data.success) {
+      const requestDetails = response.data.data
+      form.serviceType = requestDetails.serviceType
+      form.regionId = requestDetails.regionId
+      form.title = requestDetails.title
+      form.description = requestDetails.description
+      imageFileList.value = requestDetails.imageFiles ? [{ name: 'image', url: requestDetails.imageFiles }] : []
+      form.imageFiles = requestDetails.imageFiles
+      videoFileList.value = requestDetails.videoFiles ? [{ name: 'video', url: requestDetails.videoFiles }] : []
+      form.videoFiles = requestDetails.videoFiles
+      showDialog.value = true
+    } else {
+      ElMessage.error('加载服务请求详情失败：' + response.data.message)
+    }
+  } catch (error) {
+    ElMessage.error('加载服务请求详情失败：' + (error.response?.data?.message || error.message))
+  }
 }
 
 const handleDelete = async (row) => {
@@ -143,13 +229,21 @@ const handleDelete = async (row) => {
 const handleSubmit = async () => {
   try {
     const user = JSON.parse(localStorage.getItem('user'))
-    form.userId = user.id
+    const payload = {
+      userId: user.id,
+      regionId: form.regionId,
+      serviceType: form.serviceType,
+      title: form.title,
+      description: form.description,
+      imageFiles: form.imageFiles,
+      videoFiles: form.videoFiles
+    }
     
     let response
     if (editingId.value) {
-      response = await axios.put(`/service-requests/${editingId.value}`, form)
+      response = await axios.put(`/service-requests/${editingId.value}`, payload)
     } else {
-      response = await axios.post('/service-requests', form)
+      response = await axios.post('/service-requests', payload)
     }
     
     if (response.data.success) {
@@ -160,6 +254,10 @@ const handleSubmit = async () => {
       form.regionId = ''
       form.title = ''
       form.description = ''
+      form.imageFiles = null
+      form.videoFiles = null
+      imageFileList.value = []
+      videoFileList.value = []
       loadRequests()
     } else {
       ElMessage.error(response.data.message)
