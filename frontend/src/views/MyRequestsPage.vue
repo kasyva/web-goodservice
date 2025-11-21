@@ -22,7 +22,7 @@
         </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="scope">
-            <el-button size="small" @click="handleViewResponses(scope.row)">查看响应</el-button>
+            <el-button size="small" @click="handleViewResponses(scope.row.id, scope.row.title)">查看响应</el-button>
             <el-button size="small" v-if="scope.row.status === 0" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="danger" v-if="scope.row.status === 0" @click="handleDelete(scope.row)">删除</el-button>
           </template>
@@ -91,6 +91,43 @@
         <el-button type="primary" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
+
+    <!-- 查看响应对话框 -->
+    <el-dialog :title="currentRequestTitle + ' 的服务响应'" v-model="showResponsesDialog" width="800px">
+      <el-table :data="currentRequestResponses" v-loading="loading">
+        <el-table-column prop="description" label="响应描述" show-overflow-tooltip></el-table-column>
+        <el-table-column prop="username" label="响应用户" width="120"></el-table-column>
+        <el-table-column prop="phone" label="联系电话" width="150"></el-table-column>
+        <el-table-column prop="status" label="状态" width="100">
+          <template #default="scope">
+            <el-tag :type="getStatusType(scope.row.status)">
+              {{ getStatusText(scope.row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="200">
+          <template #default="scope">
+            <el-button
+              size="small"
+              type="success"
+              v-if="scope.row.status === 0"
+              @click="handleAcceptResponse(scope.row)"
+            >接受</el-button>
+            <el-button
+              size="small"
+              type="danger"
+              v-if="scope.row.status === 0"
+              @click="handleRejectResponse(scope.row)"
+            >拒绝</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showResponsesDialog = false">关闭</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -110,6 +147,10 @@ const regions = ref([])
 const imageFileList = ref([])
 const videoFileList = ref([])
 const formRef = ref(null) // 表单引用
+const showResponsesDialog = ref(false)
+const currentRequestResponses = ref([])
+const currentRequestTitle = ref('')
+const currentRequestId = ref(null)
 const form = reactive({
   serviceType: '',
   regionId: '',
@@ -145,6 +186,26 @@ const resetForm = () => {
   form.videoFiles = null
   imageFileList.value = []
   videoFileList.value = []
+}
+
+const getStatusText = (status) => {
+  const statusMap = {
+    0: '待接受',
+    1: '已同意',
+    2: '已拒绝',
+    3: '已取消'
+  }
+  return statusMap[status] || '未知'
+}
+
+const getStatusType = (status) => {
+  const typeMap = {
+    0: 'warning',
+    1: 'success',
+    2: 'danger',
+    3: 'info'
+  }
+  return typeMap[status] || 'info'
 }
 
 const showCreateDialog = () => {
@@ -206,8 +267,20 @@ const loadRegions = async () => {
   }
 }
 
-const handleViewResponses = (row) => {
-  router.push({ path: '/service-responses', query: { requestId: row.id } })
+const handleViewResponses = async (requestId, title) => {
+  currentRequestId.value = requestId
+  currentRequestTitle.value = title
+  try {
+    const response = await axios.get(`/service-responses/request/${requestId}`)
+    if (response.data.success) {
+      currentRequestResponses.value = response.data.data
+      showResponsesDialog.value = true
+    } else {
+      ElMessage.error('加载服务响应失败：' + response.data.message)
+    }
+  } catch (error) {
+    ElMessage.error('加载服务响应失败：' + (error.response?.data?.message || error.message))
+  }
 }
 
 const handleEdit = async (row) => {
@@ -231,6 +304,52 @@ const handleEdit = async (row) => {
   } catch (error) {
     ElMessage.error('加载服务请求详情失败：' + (error.response?.data?.message || error.message))
   }
+}
+
+const handleAcceptResponse = async (row) => {
+  ElMessageBox.confirm('确定接受该服务响应吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      const response = await axios.put(`/service-responses/${row.id}/status`, { status: 1 })
+      if (response.data.success) {
+        ElMessage.success('已接受')
+        // 刷新当前请求的响应列表
+        handleViewResponses(currentRequestId.value, currentRequestTitle.value)
+        // 刷新我的需求列表
+        loadRequests()
+      } else {
+        ElMessage.error(response.data.message)
+      }
+    } catch (error) {
+      ElMessage.error('操作失败：' + (error.response?.data?.message || error.message))
+    }
+  })
+}
+
+const handleRejectResponse = async (row) => {
+  ElMessageBox.confirm('确定拒绝该服务响应吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      const response = await axios.put(`/service-responses/${row.id}/status`, { status: 2 })
+      if (response.data.success) {
+        ElMessage.success('已拒绝')
+        // 刷新当前请求的响应列表
+        handleViewResponses(currentRequestId.value, currentRequestTitle.value)
+        // 刷新我的需求列表
+        loadRequests()
+      } else {
+        ElMessage.error(response.data.message)
+      }
+    } catch (error) {
+      ElMessage.error('操作失败：' + (error.response?.data?.message || error.message))
+    }
+  })
 }
 
 const handleDelete = async (row) => {
