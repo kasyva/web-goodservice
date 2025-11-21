@@ -1,12 +1,13 @@
 <template>
-  <el-container>
-    <el-header v-if="showHeader">
-      <Navbar @update:user="currentUser = $event" />
-    </el-header>
-    <el-main>
-      <router-view @update:user="currentUser = $event" />
-    </el-main>
-  </el-container>
+<!--  <el-container>-->
+<!--    <el-header v-if="showHeader">-->
+<!--      <Navbar @update:user="currentUser = $event" />-->
+<!--    </el-header>-->
+<!--    <el-main>-->
+<!--      <router-view @update:user="currentUser = $event" />-->
+<!--    </el-main>-->
+<!--  </el-container>-->
+  <router-view/>
 </template>
 
 <script>
@@ -14,9 +15,9 @@ import Navbar from './components/Navbar.vue'
 
 export default {
   name: 'App',
-  components: {
-    Navbar
-  },
+  // components: {
+  //   Navbar
+  // },
   data() {
     return {
       currentUser: null

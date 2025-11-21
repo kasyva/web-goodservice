@@ -9,7 +9,7 @@ import ServiceRequestsPage from '../views/ServiceRequestsPage.vue'
 import StatisticsPage from '../views/StatisticsPage.vue'
 
 const routes = [
-  { path: '/', redirect: '/home' },
+  { path: '/', redirect: '/login' },
   { path: '/login', component: LoginPage },
   { path: '/register', component: RegisterPage },
   { path: '/home', component: HomePage },

@@ -1,60 +1,63 @@
 <template>
-  <div class="home">
-    <h1>欢迎来到好服务平台</h1>
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="8">
-        <el-statistic title="服务需求总数" :value="stats.totalRequests" />
-      </el-col>
-      <el-col :span="8">
-        <el-statistic title="响应总数" :value="stats.totalResponses" />
-      </el-col>
-      <el-col :span="8">
-        <el-statistic title="成功服务数" :value="stats.totalSuccess" />
-      </el-col>
-    </el-row>
-  </div>
+  <BaseLayout :sidebarComponent="SidebarHome" :sidebarProps="sidebarProps">
+    <!-- 根据左侧菜单切换不同页面 -->
+    <component :is="currentView" class="content-view" />
+  </BaseLayout>
 </template>
 
-<script>
-export default {
-  name: 'HomePage',
-  data() {
-    return {
-      stats: {
-        totalRequests: 0,
-        totalResponses: 0,
-        totalSuccess: 0
-      }
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
+
+import BaseLayout from "@/components/Layout/BaseLayout.vue";
+import SidebarHome from "@/components/Layout/SidebarHome.vue";
+
+import MyRequestsPage from "@/views/MyRequestsPage.vue";
+import MyServicesPage from "@/views/MyServicesPage.vue";
+import ServiceRequestsPage from "@/views/ServiceRequestsPage.vue";
+import StatisticsPage from "@/views/StatisticsPage.vue";
+import ProfilePage from "@/views/ProfilePage.vue";
+
+// 左侧菜单状态
+const activeTab = ref("service-requests");
+
+// 必须改成 computed，否则 Sidebar 不会渲染！
+const sidebarProps = computed(() => ({
+  activeIndex: activeTab.value,
+  onSelect: (key) => {
+    if (key === "logout") {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      router.push("/login");
+      return;
     }
-  },
-  mounted() {
-    this.loadStats()
-  },
-  methods: {
-    async loadStats() {
-      // 这里可以调用实际的统计API
-      this.stats = {
-        totalRequests: 100,
-        totalResponses: 50,
-        totalSuccess: 30
-      }
-    }
+    activeTab.value = key;
   }
-}
+}));
+
+// 根据 activeTab 切换页面
+const currentView = computed(() => {
+  switch (activeTab.value) {
+    case "my-requests": return MyRequestsPage;
+    case "my-services": return MyServicesPage;
+    case "statistics": return StatisticsPage;
+    case "profile": return ProfilePage;
+    default: return ServiceRequestsPage;
+  }
+});
+
+// 第一次进入 /home → 自动跳转到 /service-requests
+const router = useRouter();
+// onMounted(() => {
+//   if (router.currentRoute.value.path === "/home") {
+//     router.replace("/service-requests");
+//   }
+// });
 </script>
 
 <style scoped>
-.home {
+.content-view {
+  flex: 1;
   padding: 20px;
 }
-
-h1 {
-  text-align: center;
-  margin-bottom: 40px;
-}
-
-.stats-row {
-  margin-top: 40px;
-}
 </style>
-
