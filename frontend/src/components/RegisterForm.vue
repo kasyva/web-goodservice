@@ -59,7 +59,7 @@ const validatePhone = (rule, value, callback) => {
 const rules = reactive({
   username: [{required: true, message: "请输入用户名", trigger: "blur"}],
   password: [{required: true, message: "请输入密码", trigger: "blur"}],
-  realName: [{message: "请输入姓名", trigger: "blur"}],
+  realName: [{required: true, message: "请输入姓名", trigger: "blur"}],
   phone: [{validator: validatePhone, trigger: "blur"}],
   userProfile: [{message: "请输入个人简介", trigger: "blur"}]
 });

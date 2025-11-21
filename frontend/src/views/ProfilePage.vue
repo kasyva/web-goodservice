@@ -46,12 +46,22 @@ const rules = reactive({
   userProfile: [{ required: true, message: '请输入个人简介', trigger: 'blur' }]
 })
 
-const loadUser = () => {
-  const userStr = localStorage.getItem('user')
-  if (userStr) {
-    Object.assign(user, JSON.parse(userStr))
+const loadUser = async () => {
+  const stored = JSON.parse(localStorage.getItem('user') || '{}')
+  if (!stored.id) return
+
+  try {
+    const res = await axios.get(`/users/${stored.id}`)
+    if (res.data.success) {
+      Object.assign(user, res.data.data)   // 从后端获取完整用户信息
+    } else {
+      ElMessage.error("无法获取用户信息")
+    }
+  } catch (err) {
+    ElMessage.error("获取用户信息失败")
   }
 }
+
 
 const handleSave = async () => {
   const valid = await userFormRef.value.validate()
@@ -90,7 +100,15 @@ onMounted(() => {
 
 <style scoped>
 .profile {
-  padding: 20px;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.profile .el-input {
+  max-width: 300px;   /* 自己设，推荐 250~350px */
+}
+.profile .el-textarea {
+  max-width: 300px;
 }
 
 h2 {
