@@ -31,61 +31,60 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { reactive, ref } from 'vue'
 import axios from '../axios'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 
-export default {
-  name: 'RegisterPage',
-  data() {
-    const validatePhone = (rule, value, callback) => {
-      if (!value) {
-        callback(new Error('请输入手机号'))
-      } else if (!/^1[3-9]\d{9}$/.test(value)) {
-        callback(new Error('请输入正确的11位手机号'))
+const router = useRouter()
+
+const registerFormRef = ref(null)
+const registerForm = reactive({
+  username: '',
+  password: '',
+  realName: '',
+  phone: '',
+  userProfile: ''
+})
+
+const validatePhone = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('请输入手机号'))
+  } else if (!/^1[3-9]\d{9}$/.test(value)) {
+    callback(new Error('请输入正确的11位手机号'))
+  } else {
+    callback()
+  }
+}
+
+const rules = reactive({
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  realName: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+  phone: [{ validator: validatePhone, trigger: 'blur' }],
+  userProfile: [{ required: true, message: '请输入个人简介', trigger: 'blur' }]
+})
+
+const handleRegister = async () => {
+  const valid = await registerFormRef.value.validate()
+  if (valid) {
+    try {
+      const response = await axios.post('/auth/register', registerForm)
+      if (response.data.success) {
+        ElMessage.success('注册成功')
+        router.push('/login')
       } else {
-        callback()
+        ElMessage.error(response.data.message)
       }
-    }
-    
-    return {
-      registerForm: {
-        username: '',
-        password: '',
-        realName: '',
-        phone: '',
-        userProfile: ''
-      },
-      rules: {
-        username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-        password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-        realName: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
-        phone: [{ validator: validatePhone, trigger: 'blur' }],
-        userProfile: [{ required: true, message: '请输入个人简介', trigger: 'blur' }]
-      }
-    }
-  },
-  methods: {
-    async handleRegister() {
-      this.$refs.registerFormRef.validate(async (valid) => {
-        if (valid) {
-          try {
-            const response = await axios.post('/auth/register', this.registerForm)
-            if (response.data.success) {
-              this.$message.success('注册成功')
-              this.$router.push('/login')
-            } else {
-              this.$message.error(response.data.message)
-            }
-          } catch (error) {
-            this.$message.error('注册失败：' + (error.response?.data?.message || error.message))
-          }
-        }
-      })
-    },
-    handleLogin() {
-      this.$router.push('/login')
+    } catch (error) {
+      ElMessage.error('注册失败：' + (error.response?.data?.message || error.message))
     }
   }
+}
+
+const handleLogin = () => {
+  router.push('/login')
 }
 </script>
 

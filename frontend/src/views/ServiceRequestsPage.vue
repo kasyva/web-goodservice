@@ -86,85 +86,91 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { reactive, ref, onMounted } from 'vue'
 import axios from '../axios'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
-export default {
-  name: 'ServiceRequestsPage',
-  data() {
-    return {
-      requests: [],
-      loading: false,
-      selectedServiceType: '',
-      keyword: '',
-      currentPage: 1,
-      pageSize: 10,
-      total: 0,
-      showDetailDialog: false,
-      showRespondDialog: false,
-      selectedRequest: null,
-      responseForm: {
-        description: ''
-      }
+const router = useRouter()
+
+const requests = ref([])
+const loading = ref(false)
+const selectedServiceType = ref('')
+const keyword = ref('')
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+const showDetailDialog = ref(false)
+const showRespondDialog = ref(false)
+const selectedRequest = ref(null)
+const responseForm = reactive({
+  description: ''
+})
+
+const loadRequests = async () => {
+  loading.value = true
+  try {
+    let url = '/service-requests'
+    if (selectedServiceType.value) {
+      url += `?serviceType=${selectedServiceType.value}`
     }
-  },
-  mounted() {
-    this.loadRequests()
-  },
-  methods: {
-    async loadRequests() {
-      this.loading = true
-      try {
-        let url = '/service-requests'
-        if (this.selectedServiceType) {
-          url += `?serviceType=${this.selectedServiceType}`
-        }
-        const response = await axios.get(url)
-        if (response.data.success) {
-          this.requests = response.data.data
-          this.total = this.requests.length
-        }
-      } catch (error) {
-        this.$message.error('加载失败：' + error.message)
-      } finally {
-        this.loading = false
-      }
-    },
-    handleSearch() {
-      // 这里可以实现搜索逻辑
-      this.loadRequests()
-    },
-    handleViewDetail(row) {
-      this.selectedRequest = row
-      this.showDetailDialog = true
-    },
-    handleRespond(row) {
-      this.selectedRequest = row
-      this.showRespondDialog = true
-      this.responseForm = { description: '' }
-    },
-    async handleSubmitResponse() {
-      try {
-        const user = JSON.parse(localStorage.getItem('user'))
-        const requestData = {
-          requestId: this.selectedRequest.id,
-          userId: user.id,
-          description: this.responseForm.description,
-          status: 0
-        }
-        
-        const response = await axios.post('/service-responses', requestData)
-        if (response.data.success) {
-          this.$message.success('提交成功')
-          this.showRespondDialog = false
-          this.responseForm = { description: '' }
-        }
-      } catch (error) {
-        this.$message.error('提交失败')
-      }
+    const response = await axios.get(url)
+    if (response.data.success) {
+      requests.value = response.data.data
+      total.value = requests.value.length
+    } else {
+      ElMessage.error(response.data.message)
     }
+  } catch (error) {
+    ElMessage.error('加载失败：' + (error.response?.data?.message || error.message))
+  } finally {
+    loading.value = false
   }
 }
+
+const handleSearch = () => {
+  // 这里可以实现搜索逻辑
+  loadRequests()
+}
+
+const handleViewDetail = (row) => {
+  selectedRequest.value = row
+  showDetailDialog.value = true
+}
+
+const handleRespond = (row) => {
+  selectedRequest.value = row
+  showRespondDialog.value = true
+  responseForm.description = ''
+}
+
+const handleSubmitResponse = async () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('user'))
+    const requestData = {
+      requestId: selectedRequest.value.id,
+      userId: user.id,
+      description: responseForm.description,
+      status: 0
+    }
+    
+    const response = await axios.post('/service-responses', requestData)
+    if (response.data.success) {
+      ElMessage.success('提交成功')
+      showRespondDialog.value = false
+      responseForm.description = ''
+    } else {
+      ElMessage.error(response.data.message)
+    }
+  } catch (error) {
+    ElMessage.error('提交失败：' + (error.response?.data?.message || error.message))
+  }
+}
+
+onMounted(() => {
+  loadRequests()
+})
 </script>
 
 <style scoped>

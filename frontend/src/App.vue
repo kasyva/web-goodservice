@@ -12,20 +12,35 @@
 
 <script>
 import Navbar from './components/Navbar.vue'
+import { ref, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 export default {
   name: 'App',
   // components: {
   //   Navbar
   // },
-  data() {
+  setup() {
+    const route = useRoute()
+    const currentUser = ref(null)
+
+    const showHeader = computed(() => {
+      return route.path !== '/login' && route.path !== '/register'
+    })
+
+    // You might need a way to update currentUser when user logs in/out.
+    // This example assumes it's handled via local storage and component re-render on route change.
+    watch(
+      () => localStorage.getItem('user'),
+      (newUser) => {
+        currentUser.value = newUser ? JSON.parse(newUser) : null
+      },
+      { immediate: true }
+    )
+
     return {
-      currentUser: null
-    }
-  },
-  computed: {
-    showHeader() {
-      return this.$route.path !== '/login' && this.$route.path !== '/register'
+      currentUser,
+      showHeader
     }
   }
 }

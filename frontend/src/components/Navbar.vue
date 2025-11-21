@@ -16,16 +16,26 @@
 </template>
 
 <script>
+import { useRouter } from 'vue-router'
+
 export default {
   name: 'Navbar',
-  methods: {
-    navigate(path) {
-      this.$router.push(path)
-    },
-    handleLogout() {
+  setup() {
+    const router = useRouter()
+
+    const navigate = (path) => {
+      router.push(path)
+    }
+
+    const handleLogout = () => {
       localStorage.removeItem('user')
       localStorage.removeItem('token')
-      this.$router.push('/login')
+      router.push('/login')
+    }
+
+    return {
+      navigate,
+      handleLogout
     }
   }
 }

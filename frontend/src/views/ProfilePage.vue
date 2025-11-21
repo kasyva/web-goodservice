@@ -32,62 +32,60 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { reactive, ref, onMounted } from 'vue'
 import axios from '../axios'
+import { ElMessage } from 'element-plus'
 
-export default {
-  name: 'ProfilePage',
-  data() {
-    return {
-      user: {},
-      newPassword: '',
-      rules: {
-        phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
-        userProfile: [{ required: true, message: '请输入个人简介', trigger: 'blur' }]
+const userFormRef = ref(null)
+const user = reactive({})
+const newPassword = ref('')
+
+const rules = reactive({
+  phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
+  userProfile: [{ required: true, message: '请输入个人简介', trigger: 'blur' }]
+})
+
+const loadUser = () => {
+  const userStr = localStorage.getItem('user')
+  if (userStr) {
+    Object.assign(user, JSON.parse(userStr))
+  }
+}
+
+const handleSave = async () => {
+  const valid = await userFormRef.value.validate()
+  if (valid) {
+    try {
+      const updateData = {
+        phone: user.phone,
+        userProfile: user.userProfile
       }
-    }
-  },
-  mounted() {
-    this.loadUser()
-  },
-  methods: {
-    loadUser() {
-      const userStr = localStorage.getItem('user')
-      if (userStr) {
-        this.user = JSON.parse(userStr)
+      if (newPassword.value) {
+        updateData.password = newPassword.value
       }
-    },
-    async handleSave() {
-      this.$refs.userFormRef.validate(async (valid) => {
-        if (valid) {
-          try {
-            const updateData = {
-              phone: this.user.phone,
-              userProfile: this.user.userProfile
-            }
-            if (this.newPassword) {
-              updateData.password = this.newPassword
-            }
-            
-            const response = await axios.put(`/users/${this.user.id}`, updateData)
-            if (response.data.success) {
-              this.$message.success('更新成功')
-              localStorage.setItem('user', JSON.stringify(this.user))
-            } else {
-              this.$message.error(response.data.message)
-            }
-          } catch (error) {
-            this.$message.error('更新失败：' + (error.response?.data?.message || error.message))
-          }
-        }
-      })
-    },
-    handleCancel() {
-      this.newPassword = ''
-      this.loadUser()
+      
+      const response = await axios.put(`/users/${user.id}`, updateData)
+      if (response.data.success) {
+        ElMessage.success('更新成功')
+        localStorage.setItem('user', JSON.stringify(user))
+      } else {
+        ElMessage.error(response.data.message)
+      }
+    } catch (error) {
+      ElMessage.error('更新失败：' + (error.response?.data?.message || error.message))
     }
   }
 }
+
+const handleCancel = () => {
+  newPassword.value = ''
+  loadUser()
+}
+
+onMounted(() => {
+  loadUser()
+})
 </script>
 
 <style scoped>

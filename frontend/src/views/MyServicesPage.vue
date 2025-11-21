@@ -40,102 +40,105 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { reactive, ref, onMounted } from 'vue'
 import axios from '../axios'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
-export default {
-  name: 'MyServicesPage',
-  data() {
-    return {
-      activeTab: 'responses',
-      responses: [],
-      acceptedServices: [],
-      loading: false,
-      showDialog: false,
-      editingId: null,
-      form: {
-        description: '',
-        imageFiles: '',
-        videoFiles: ''
-      }
+const router = useRouter()
+
+const activeTab = ref('responses')
+const responses = ref([])
+const acceptedServices = ref([])
+const loading = ref(false)
+const showDialog = ref(false)
+const editingId = ref(null)
+const form = reactive({
+  description: '',
+  imageFiles: '',
+  videoFiles: ''
+})
+
+const getStatusText = (status) => {
+  const statusMap = {
+    0: '待接受',
+    1: '已同意',
+    2: '已拒绝',
+    3: '已取消'
+  }
+  return statusMap[status] || '未知'
+}
+
+const getStatusType = (status) => {
+  const typeMap = {
+    0: 'warning',
+    1: 'success',
+    2: 'danger',
+    3: 'info'
+  }
+  return typeMap[status] || 'info'
+}
+
+const loadResponses = async () => {
+  loading.value = true
+  try {
+    const user = JSON.parse(localStorage.getItem('user'))
+    const response = await axios.get(`/service-responses/user/${user.id}`)
+    if (response.data.success) {
+      responses.value = response.data.data
     }
-  },
-  mounted() {
-    this.loadResponses()
-    this.loadAcceptedServices()
-  },
-  methods: {
-    async loadResponses() {
-      this.loading = true
-      try {
-        const user = JSON.parse(localStorage.getItem('user'))
-        const response = await axios.get(`/service-responses/user/${user.id}`)
-        if (response.data.success) {
-          this.responses = response.data.data
-        }
-      } catch (error) {
-        this.$message.error('加载失败：' + error.message)
-      } finally {
-        this.loading = false
-      }
-    },
-    async loadAcceptedServices() {
-      try {
-        const user = JSON.parse(localStorage.getItem('user'))
-        const response = await axios.get(`/service-responses/user/${user.id}`)
-        if (response.data.success) {
-          this.acceptedServices = response.data.data.filter(item => item.status === 1)
-        }
-      } catch (error) {
-        console.error('加载已接受服务失败', error)
-      }
-    },
-    getStatusText(status) {
-      const statusMap = {
-        0: '待接受',
-        1: '已同意',
-        2: '已拒绝',
-        3: '已取消'
-      }
-      return statusMap[status] || '未知'
-    },
-    getStatusType(status) {
-      const typeMap = {
-        0: 'warning',
-        1: 'success',
-        2: 'danger',
-        3: 'info'
-      }
-      return typeMap[status] || 'info'
-    },
-    handleEdit(row) {
-      this.editingId = row.id
-      this.form = {
-        description: row.description,
-        imageFiles: row.imageFiles || '',
-        videoFiles: row.videoFiles || ''
-      }
-      this.showDialog = true
-    },
-    async handleDelete(row) {
-      this.$confirm('确定删除吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(async () => {
-        try {
-          const response = await axios.delete(`/service-responses/${row.id}`)
-          if (response.data.success) {
-            this.$message.success('删除成功')
-            this.loadResponses()
-          }
-        } catch (error) {
-          this.$message.error('删除失败')
-        }
-      })
-    }
+  } catch (error) {
+    ElMessage.error('加载失败：' + error.message)
+  } finally {
+    loading.value = false
   }
 }
+
+const loadAcceptedServices = async () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('user'))
+    const response = await axios.get(`/service-responses/user/${user.id}`)
+    if (response.data.success) {
+      acceptedServices.value = response.data.data.filter(item => item.status === 1)
+    }
+  } catch (error) {
+    console.error('加载已接受服务失败', error)
+  }
+}
+
+const handleEdit = (row) => {
+  editingId.value = row.id
+  form.description = row.description
+  form.imageFiles = row.imageFiles || '';
+  form.videoFiles = row.videoFiles || '';
+  showDialog.value = true
+}
+
+const handleDelete = async (row) => {
+  ElMessageBox.confirm('确定删除吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      const response = await axios.delete(`/service-responses/${row.id}`)
+      if (response.data.success) {
+        ElMessage.success('删除成功')
+        loadResponses()
+      } else {
+        ElMessage.error(response.data.message)
+      }
+    } catch (error) {
+      ElMessage.error('删除失败：' + (error.response?.data?.message || error.message))
+    }
+  })
+}
+
+onMounted(() => {
+  loadResponses()
+  loadAcceptedServices()
+})
 </script>
 
 <style scoped>
