@@ -37,6 +37,48 @@
         </el-card>
       </el-tab-pane>
     </el-tabs>
+
+    <el-dialog v-model="showDialog" title="编辑服务响应" width="500px">
+      <el-form :model="form" label-width="80px">
+        <el-form-item label="描述">
+          <el-input v-model="form.description" type="textarea"></el-input>
+        </el-form-item>
+        <el-form-item label="图片文件">
+          <el-upload
+            class="upload-demo"
+            :auto-upload="false"
+            :on-change="handleImageChange"
+            :on-remove="handleImageRemove"
+            :file-list="imageFileList"
+            list-type="picture"
+            accept="image/*"
+            :limit="1"
+          >
+            <el-button type="primary">点击上传图片</el-button>
+          </el-upload>
+        </el-form-item>
+        <el-form-item label="视频文件">
+          <el-upload
+            class="upload-demo"
+            :auto-upload="false"
+            :on-change="handleVideoChange"
+            :on-remove="handleVideoRemove"
+            :file-list="videoFileList"
+            list-type="text"
+            accept="video/*"
+            :limit="1"
+          >
+            <el-button type="primary">点击上传视频</el-button>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showDialog = false">取消</el-button>
+          <el-button type="primary" @click="handleSave">保存</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -45,6 +87,7 @@ import { reactive, ref, onMounted } from 'vue'
 import axios from '../axios'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElForm, ElFormItem, ElInput, ElDialog } from 'element-plus'
 
 const router = useRouter()
 
@@ -56,9 +99,19 @@ const showDialog = ref(false)
 const editingId = ref(null)
 const form = reactive({
   description: '',
-  imageFiles: '',
-  videoFiles: ''
 })
+
+const imageFileList = ref([])
+const videoFileList = ref([])
+
+const getBase64 = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.readAsDataURL(file)
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = error => reject(error)
+  })
+}
 
 const getStatusText = (status) => {
   const statusMap = {
@@ -78,6 +131,34 @@ const getStatusType = (status) => {
     3: 'info'
   }
   return typeMap[status] || 'info'
+}
+
+const handleImageChange = async (file, fileList) => {
+  imageFileList.value = fileList
+  if (file.raw) {
+    form.imageFiles = await getBase64(file.raw)
+  } else {
+    form.imageFiles = null
+  }
+}
+
+const handleImageRemove = (file, fileList) => {
+  imageFileList.value = fileList
+  form.imageFiles = null
+}
+
+const handleVideoChange = async (file, fileList) => {
+  videoFileList.value = fileList
+  if (file.raw) {
+    form.videoFiles = await getBase64(file.raw)
+  } else {
+    form.videoFiles = null
+  }
+}
+
+const handleVideoRemove = (file, fileList) => {
+  videoFileList.value = fileList
+  form.videoFiles = null
 }
 
 const loadResponses = async () => {
@@ -107,12 +188,25 @@ const loadAcceptedServices = async () => {
   }
 }
 
-const handleEdit = (row) => {
+const handleEdit = async (row) => {
   editingId.value = row.id
-  form.description = row.description
-  form.imageFiles = row.imageFiles || '';
-  form.videoFiles = row.videoFiles || '';
-  showDialog.value = true
+  try {
+    const response = await axios.get(`/service-responses/${row.id}`)
+    if (response.data.success) {
+      const responseDetails = response.data.data
+      form.description = responseDetails.description
+      form.imageFiles = responseDetails.imageFiles
+      form.videoFiles = responseDetails.videoFiles
+
+      imageFileList.value = responseDetails.imageFiles ? [{ name: 'image', url: responseDetails.imageFiles }] : []
+      videoFileList.value = responseDetails.videoFiles ? [{ name: 'video', url: responseDetails.videoFiles }] : []
+      showDialog.value = true
+    } else {
+      ElMessage.error('加载服务响应详情失败：' + response.data.message)
+    }
+  } catch (error) {
+    ElMessage.error('加载服务响应详情失败：' + (error.response?.data?.message || error.message))
+  }
 }
 
 const handleDelete = async (row) => {
@@ -133,6 +227,23 @@ const handleDelete = async (row) => {
       ElMessage.error('删除失败：' + (error.response?.data?.message || error.message))
     }
   })
+}
+
+const handleSave = async () => {
+  try {
+    const response = await axios.put(`/service-responses/${editingId.value}`, form)
+    if (response.data.success) {
+      ElMessage.success('保存成功')
+      showDialog.value = false
+      loadResponses()
+      imageFileList.value = []
+      videoFileList.value = []
+    } else {
+      ElMessage.error(response.data.message)
+    }
+  } catch (error) {
+    ElMessage.error('保存失败：' + (error.response?.data?.message || error.message))
+  }
 }
 
 onMounted(() => {
