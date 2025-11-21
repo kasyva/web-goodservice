@@ -4,7 +4,7 @@
       <template #header>
         <div class="header-actions">
           <h2>我需要</h2>
-          <el-button type="primary" @click="showDialog = true">发布新需求</el-button>
+          <el-button type="primary" @click="showCreateDialog">发布新需求</el-button>
         </div>
       </template>
       
@@ -32,8 +32,8 @@
 
     <!-- 发布/编辑对话框 -->
     <el-dialog :title="editingId ? '编辑需求' : '发布需求'" v-model="showDialog" width="600px">
-      <el-form :model="form" label-width="100px">
-        <el-form-item label="服务类型">
+      <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
+        <el-form-item label="服务类型" prop="serviceType">
           <el-select v-model="form.serviceType" placeholder="请选择服务类型">
             <el-option label="管道维修" value="管道维修"></el-option>
             <el-option label="助老服务" value="助老服务"></el-option>
@@ -43,18 +43,18 @@
             <el-option label="定期接送服务" value="定期接送服务"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="地域">
+        <el-form-item label="地域" prop="regionId">
           <el-select v-model="form.regionId" placeholder="请选择地域">
             <el-option v-for="region in regions" :key="region.id" :label="region.regionName" :value="region.id"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="标题">
+        <el-form-item label="标题" prop="title">
           <el-input v-model="form.title"></el-input>
         </el-form-item>
-        <el-form-item label="描述">
+        <el-form-item label="描述" prop="description">
           <el-input v-model="form.description" type="textarea" :rows="4"></el-input>
         </el-form-item>
-        <el-form-item label="图片">
+        <el-form-item label="图片" prop="imageFiles">
           <el-upload
             class="upload-demo"
             :auto-upload="false"
@@ -68,7 +68,7 @@
             <el-button type="primary">点击上传图片</el-button>
           </el-upload>
         </el-form-item>
-        <el-form-item label="视频">
+        <el-form-item label="视频" prop="videoFiles">
           <el-upload
             class="upload-demo"
             :auto-upload="false"
@@ -109,6 +109,7 @@ const editingId = ref(null)
 const regions = ref([])
 const imageFileList = ref([])
 const videoFileList = ref([])
+const formRef = ref(null) // 表单引用
 const form = reactive({
   serviceType: '',
   regionId: '',
@@ -118,6 +119,13 @@ const form = reactive({
   videoFiles: null
 })
 
+const rules = reactive({
+  serviceType: [{ required: true, message: '请选择服务类型', trigger: 'change' }],
+  regionId: [{ required: true, message: '请选择地域', trigger: 'change' }],
+  title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
+  description: [{ required: true, message: '请输入描述', trigger: 'blur' }]
+})
+
 const getBase64 = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -125,6 +133,23 @@ const getBase64 = (file) => {
     reader.onload = () => resolve(reader.result)
     reader.onerror = error => reject(error)
   })
+}
+
+const resetForm = () => {
+  editingId.value = null
+  form.serviceType = ''
+  form.regionId = ''
+  form.title = ''
+  form.description = ''
+  form.imageFiles = null
+  form.videoFiles = null
+  imageFileList.value = []
+  videoFileList.value = []
+}
+
+const showCreateDialog = () => {
+  resetForm()
+  showDialog.value = true
 }
 
 const handleImageChange = async (file, fileList) => {
@@ -227,44 +252,50 @@ const handleDelete = async (row) => {
 }
 
 const handleSubmit = async () => {
-  try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    const payload = {
-      userId: user.id,
-      regionId: form.regionId,
-      serviceType: form.serviceType,
-      title: form.title,
-      description: form.description,
-      imageFiles: form.imageFiles,
-      videoFiles: form.videoFiles
-    }
-    
-    let response
-    if (editingId.value) {
-      response = await axios.put(`/service-requests/${editingId.value}`, payload)
+  formRef.value.validate(async (valid) => {
+    if (valid) {
+      try {
+        const user = JSON.parse(localStorage.getItem('user'))
+        const payload = {
+          userId: user.id,
+          regionId: form.regionId,
+          serviceType: form.serviceType,
+          title: form.title,
+          description: form.description,
+          imageFiles: form.imageFiles,
+          videoFiles: form.videoFiles
+        }
+        
+        let response
+        if (editingId.value) {
+          response = await axios.put(`/service-requests/${editingId.value}`, payload)
+        } else {
+          response = await axios.post('/service-requests', payload)
+        }
+        
+        if (response.data.success) {
+          ElMessage.success(editingId.value ? '更新成功' : '发布成功')
+          showDialog.value = false
+          editingId.value = null
+          form.serviceType = ''
+          form.regionId = ''
+          form.title = ''
+          form.description = ''
+          form.imageFiles = null
+          form.videoFiles = null
+          imageFileList.value = []
+          videoFileList.value = []
+          loadRequests()
+        } else {
+          ElMessage.error(response.data.message)
+        }
+      } catch (error) {
+        ElMessage.error('操作失败：' + (error.response?.data?.message || error.message))
+      }
     } else {
-      response = await axios.post('/service-requests', payload)
+      ElMessage.error('请检查表单填写是否完整')
     }
-    
-    if (response.data.success) {
-      ElMessage.success(editingId.value ? '更新成功' : '发布成功')
-      showDialog.value = false
-      editingId.value = null
-      form.serviceType = ''
-      form.regionId = ''
-      form.title = ''
-      form.description = ''
-      form.imageFiles = null
-      form.videoFiles = null
-      imageFileList.value = []
-      videoFileList.value = []
-      loadRequests()
-    } else {
-      ElMessage.error(response.data.message)
-    }
-  } catch (error) {
-    ElMessage.error('操作失败：' + (error.response?.data?.message || error.message))
-  }
+  }) // Close validate callback
 }
 
 onMounted(() => {
