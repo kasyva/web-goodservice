@@ -18,7 +18,7 @@ public interface UserMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(User user);
 
-    @Update("UPDATE users SET phone = #{phone}, user_profile = #{userProfile}, password = #{password}, " +
+    @Update("UPDATE users SET real_name = #{realName}, phone = #{phone}, user_profile = #{userProfile}, password = #{password}, " +
             "update_time = CURRENT_TIMESTAMP WHERE id = #{id}")
     int update(User user);
 

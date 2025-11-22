@@ -16,6 +16,7 @@ import MyRequestsPage from "@/views/MyRequestsPage.vue";
 import MyServicesPage from "@/views/MyServicesPage.vue";
 import AllRequestsPage from "@/views/AllRequestsPage.vue";
 import AllServicesPage from "@/views/AllServicesPage.vue";
+import AllUsersPage from "@/views/AllUsersPage.vue";
 import StatisticsPage from "@/views/StatisticsPage.vue";
 import ProfilePage from "@/views/ProfilePage.vue";
 
@@ -51,6 +52,8 @@ const currentView = computed(() => {
       return StatisticsPage;
     case "profile":
       return ProfilePage;
+    case "all-users":
+      return AllUsersPage;
     case "all-services":
       return AllServicesPage;
     default:

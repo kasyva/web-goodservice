@@ -47,10 +47,12 @@ public class UserController {
             return ResponseEntity.ok(response);
         }
 
+        String realName = updateData.get("realName");
         String phone = updateData.get("phone");
         String userProfile = updateData.get("userProfile");
         String password = updateData.get("password");
 
+        if (realName != null) user.setRealName(realName);
         if (phone != null) user.setPhone(phone);
         if (userProfile != null) user.setUserProfile(userProfile);
         if (password != null && !password.isEmpty()) {

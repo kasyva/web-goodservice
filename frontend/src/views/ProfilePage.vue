@@ -42,8 +42,8 @@ const user = reactive({})
 const newPassword = ref('')
 
 const rules = reactive({
-  phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
-  userProfile: [{ required: true, message: '请输入个人简介', trigger: 'blur' }]
+  phone: [{message: '请输入手机号', trigger: 'blur' }],
+  userProfile: [{message: '请输入个人简介', trigger: 'blur' }]
 })
 
 const loadUser = async () => {
