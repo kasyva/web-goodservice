@@ -1,10 +1,15 @@
 package com.example.backend.controller;
 
 import com.example.backend.entity.ServiceResponse;
+import com.example.backend.entity.ServiceRequest;
+import com.example.backend.entity.Region;
 import com.example.backend.mapper.ServiceResponseMapper;
+import com.example.backend.mapper.ServiceRequestMapper;
+import com.example.backend.mapper.RegionMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,9 +20,17 @@ import java.util.Map;
 public class ServiceResponseController {
 
     private final ServiceResponseMapper serviceResponseMapper;
+    private final ServiceRequestMapper serviceRequestMapper;
+    private final RegionMapper regionMapper;
 
-    public ServiceResponseController(ServiceResponseMapper serviceResponseMapper) {
+    public ServiceResponseController(
+            ServiceResponseMapper serviceResponseMapper,
+            ServiceRequestMapper serviceRequestMapper,
+            RegionMapper regionMapper
+    ) {
         this.serviceResponseMapper = serviceResponseMapper;
+        this.serviceRequestMapper = serviceRequestMapper;
+        this.regionMapper = regionMapper;
     }
 
     @GetMapping("/request/{requestId}")
@@ -31,10 +44,56 @@ public class ServiceResponseController {
 
     @GetMapping("/user/{userId}")
     public ResponseEntity<Map<String, Object>> getResponsesByUser(@PathVariable Integer userId) {
+
         Map<String, Object> response = new HashMap<>();
-        List<ServiceResponse> responses = serviceResponseMapper.findByUserId(userId);
+        List<ServiceResponse> respList = serviceResponseMapper.findByUserId(userId);
+
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        for (ServiceResponse sr : respList) {
+
+            ServiceRequest req = serviceRequestMapper.findByIdWithDetails(sr.getRequestId());
+            if (req == null) continue;
+
+            Region region = regionMapper.findById(req.getRegionId());
+
+            Map<String, Object> item = new HashMap<>();
+
+            item.put("id", sr.getId());
+            item.put("requestId", sr.getRequestId());
+            item.put("userId", sr.getUserId());
+            item.put("description", sr.getDescription());
+            item.put("imageFiles", sr.getImageFiles());
+            item.put("videoFiles", sr.getVideoFiles());
+            item.put("status", sr.getStatus());
+            item.put("createTime", sr.getCreateTime());
+            item.put("updateTime", sr.getUpdateTime());
+
+            // 用户信息
+            item.put("realName", sr.getRealName());
+            item.put("username", sr.getUsername());
+            item.put("phone", sr.getPhone());
+            item.put("title", sr.getTitle());
+
+            // 服务类型
+            item.put("serviceType", req.getServiceType());
+
+            // 地域
+            if (region != null) {
+                item.put("province", region.getProvince());
+                item.put("city", region.getCity());
+                item.put("regionName", region.getRegionName());
+            } else {
+                item.put("province", null);
+                item.put("city", null);
+                item.put("regionName", null);
+            }
+
+            result.add(item);
+        }
+
         response.put("success", true);
-        response.put("data", responses);
+        response.put("data", result);
         return ResponseEntity.ok(response);
     }
 

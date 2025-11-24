@@ -15,6 +15,8 @@ public class ServiceRequest {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 
+    private String currentStatus; // 当前状态（是否被响应）
+
     // 关联信息
     private String regionName;
     private String city;
@@ -71,6 +73,9 @@ public class ServiceRequest {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getCurrentStatus() { return currentStatus; }
+    public void setCurrentStatus(String currentStatus) { this.currentStatus = currentStatus; }
 }
 
 

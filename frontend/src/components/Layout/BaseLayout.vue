@@ -95,7 +95,7 @@ export default {
   box-shadow: var(--el-box-shadow-dark);
   background: #ebebebff;
   border-radius: 2px;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .header-bar {
@@ -143,6 +143,6 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: hidden; /* 去除滚动条 */
+  overflow: auto;
 }
 </style>

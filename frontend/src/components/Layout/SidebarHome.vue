@@ -9,7 +9,7 @@
       @select="handleSelect"
   >
     <!-- 全部需要（默认） -->
-    <el-menu-item index="all-requests">
+    <el-menu-item index="all-requests" v-if="loginType === 'system'">
       <el-icon>
         <Document/>
       </el-icon>

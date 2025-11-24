@@ -2,6 +2,8 @@ package com.example.backend.controller;
 
 import com.example.backend.entity.ServiceRequest;
 import com.example.backend.mapper.ServiceRequestMapper;
+import com.example.backend.entity.ServiceResponse;
+import com.example.backend.mapper.ServiceResponseMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,9 +17,12 @@ import java.util.Map;
 public class ServiceRequestController {
 
     private final ServiceRequestMapper serviceRequestMapper;
+    private final ServiceResponseMapper serviceResponseMapper;
 
-    public ServiceRequestController(ServiceRequestMapper serviceRequestMapper) {
+    public ServiceRequestController(ServiceRequestMapper serviceRequestMapper,
+                                    ServiceResponseMapper serviceResponseMapper) {
         this.serviceRequestMapper = serviceRequestMapper;
+        this.serviceResponseMapper = serviceResponseMapper;
     }
 
     @GetMapping
@@ -29,6 +34,26 @@ public class ServiceRequestController {
             requests = serviceRequestMapper.findByServiceType(serviceType);
         } else {
             requests = serviceRequestMapper.findByStatus(0);
+        }
+
+        for (ServiceRequest req : requests) {
+
+            // 如果需求本身已取消
+            if (req.getStatus() == -1) {
+                req.setCurrentStatus("已取消");
+                continue;
+            }
+
+            // 获取所有响应
+            List<ServiceResponse> responses = serviceResponseMapper.findByRequestId(req.getId());
+
+
+            if (responses.stream().anyMatch(r -> r.getStatus() == 1)) {
+                req.setCurrentStatus("已接受");
+            }
+            else {
+                req.setCurrentStatus("待服务");
+            }
         }
 
         response.put("success", true);
