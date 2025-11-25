@@ -81,6 +81,31 @@ public class ServiceRequestController {
     public ResponseEntity<Map<String, Object>> getRequestsByUser(@PathVariable Integer userId) {
         Map<String, Object> response = new HashMap<>();
         List<ServiceRequest> requests = serviceRequestMapper.findByUserId(userId);
+
+        // 为当前用户的每个需求计算汇总状态
+        for (ServiceRequest req : requests) {
+
+            // 需求本身已取消
+            if (req.getStatus() != null && req.getStatus() == -1) {
+                req.setCurrentStatus("已取消");
+                continue;
+            }
+
+            // 获取所有响应
+            List<ServiceResponse> responses = serviceResponseMapper.findByRequestId(req.getId());
+
+            if (responses == null || responses.isEmpty()) {
+                // 没有任何响应
+                req.setCurrentStatus("已发布");
+            } else if (responses.stream().anyMatch(r -> r.getStatus() == 1)) {
+                // 至少有一个响应被确认
+                req.setCurrentStatus("已同意");
+            } else {
+                // 有响应但都在待接受/已拒绝等状态
+                req.setCurrentStatus("待确认");
+            }
+        }
+
         response.put("success", true);
         response.put("data", requests);
         return ResponseEntity.ok(response);

@@ -15,16 +15,27 @@
         <el-table-column prop="description" label="描述" show-overflow-tooltip></el-table-column>
         <el-table-column prop="status" label="状态" width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.status === 0 ? 'success' : 'info'">
-              {{ scope.row.status === 0 ? '已发布' : '已取消' }}
+            <el-tag :type="getRequestStatus(scope.row).type">
+              {{ getRequestStatus(scope.row).text }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="scope">
             <el-button size="small" @click="handleViewResponses(scope.row.id, scope.row.title)">查看响应</el-button>
-            <el-button size="small" v-if="scope.row.status === 0" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" v-if="scope.row.status === 0" @click="handleDelete(scope.row)">删除</el-button>
+            
+            <el-button
+              size="small"
+              type="danger"
+              v-if="scope.row.status === 0 && scope.row.currentStatus !== '待确认' && scope.row.currentStatus !== '已同意'"
+              @click="handleEdit(scope.row)"
+            >编辑</el-button>
+            <el-button
+              size="small"
+              type="danger"
+              v-if="scope.row.status === 0 && scope.row.currentStatus !== '待确认' && scope.row.currentStatus !== '已同意'"
+              @click="handleDelete(scope.row)"
+            >删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -166,6 +177,23 @@ const rules = reactive({
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
   description: [{ required: true, message: '请输入描述', trigger: 'blur' }]
 })
+
+// 需求状态展示：已发布 / 待确认 / 已确认 / 已取消
+const getRequestStatus = (row) => {
+  const text = row.currentStatus || '已发布'
+
+  if (text === '已取消') {
+    return { text, type: 'info' }
+  }
+  if (text === '已同意') {
+    return { text, type: 'success' }
+  }
+  if (text === '待确认') {
+    return { text, type: 'warning' }
+  }
+  // 已发布 或 其它默认归为已发布
+  return { text: '已发布', type: 'success' }
+}
 
 const getBase64 = (file) => {
   return new Promise((resolve, reject) => {
