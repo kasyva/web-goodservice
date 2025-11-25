@@ -4,6 +4,7 @@ import com.example.backend.entity.SuccessfulService;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface SuccessfulServiceMapper {
@@ -34,11 +35,21 @@ public interface SuccessfulServiceMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(SuccessfulService service);
 
-    @Select("SELECT COUNT(*) as request_count, COALESCE(SUM(ss.id) IS NOT NULL, 0) as success_count " +
+    @Select("SELECT FORMATDATETIME(sr.create_time, 'yyyy-MM') AS month_str, " +
+            "COALESCE(r.region_name, '全部') AS region_name, " +
+            "sr.service_type AS service_type, " +
+            "COUNT(DISTINCT sr.id) AS request_count, " +
+            "COUNT(DISTINCT ss.id) AS success_count " +
             "FROM service_requests sr " +
             "LEFT JOIN successful_services ss ON sr.id = ss.request_id " +
-            "WHERE sr.create_time BETWEEN #{startDate} AND #{endDate}")
-    List<Object> getMonthlyStats(@Param("startDate") String startDate, @Param("endDate") String endDate);
+            "LEFT JOIN regions r ON sr.region_id = r.id " +
+            "WHERE sr.create_time BETWEEN #{startDate} AND #{endDate} " +
+            "AND (#{regionId} IS NULL OR sr.region_id = #{regionId}) " +
+            "GROUP BY FORMATDATETIME(sr.create_time, 'yyyy-MM'), r.region_name, sr.service_type " +
+            "ORDER BY 1")
+    List<Map<String, Object>> getMonthlyStats(@Param("startDate") String startDate,
+                                              @Param("endDate") String endDate,
+                                              @Param("regionId") Integer regionId);
 
     @Select("SELECT r.province, r.city, COUNT(DISTINCT sr.id) as request_count, " +
             "COUNT(DISTINCT ss.id) as success_count " +

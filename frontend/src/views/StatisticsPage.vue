@@ -26,7 +26,7 @@
 
       <el-tabs v-model="activeTab">
         <el-tab-pane label="列表统计" name="table">
-          <el-table :data="statisticsData" v-loading="loading">
+          <el-table :data="statisticsData" v-loading="loading" :empty-text="loading ? '加载中...' : '暂无统计数据'">
             <el-table-column prop="month" label="月份" width="120"></el-table-column>
             <el-table-column prop="region" label="地域" width="200"></el-table-column>
             <el-table-column prop="serviceType" label="服务类型" width="150"></el-table-column>
@@ -36,7 +36,7 @@
         </el-tab-pane>
         
         <el-tab-pane label="图表统计" name="chart">
-          <div ref="chartRef" style="width: 100%; height: 400px;"></div>
+          <div ref="chartRef" class="chart-container"></div>
         </el-tab-pane>
       </el-tabs>
     </el-card>
@@ -74,7 +74,22 @@ const loadRegions = async () => {
 
 const initChart = () => {
   nextTick(() => {
-    chartInstance = echarts.init(chartRef.value)
+    if (!chartRef.value) return
+
+    const { clientWidth, clientHeight } = chartRef.value
+    if (!clientWidth || !clientHeight) {
+      // 容器尚未可见，稍后再尝试
+      setTimeout(() => initChart(), 100)
+      return
+    }
+
+    if (!chartInstance) {
+      chartInstance = echarts.init(chartRef.value)
+    } else {
+      chartInstance.resize()
+    }
+
+    updateChart()
   })
 }
 
@@ -84,17 +99,27 @@ const handleQuery = async () => {
     const startYearMonth = queryForm.startDate ? queryForm.startDate.toISOString().slice(0, 7) : '';
     const endYearMonth = queryForm.endDate ? queryForm.endDate.toISOString().slice(0, 7) : '';
 
-    const response = await axios.get('/statistics/monthly', {
-      params: {
-        startDate: startYearMonth + '-01',
-        endDate: endYearMonth + '-31' 
-      }
-    })
+    // 计算当月最后一天，避免 2 月、11 月等出现非法的 31 号
+    const [endYear, endMonth] = endYearMonth.split('-').map(v => parseInt(v, 10))
+    const lastDayOfMonth = new Date(endYear, endMonth, 0).getDate()
+
+    const params = {
+      startDate: startYearMonth + '-01',
+      endDate: `${endYearMonth}-${String(lastDayOfMonth).padStart(2, '0')}`
+    }
+    if (queryForm.region) {
+      params.regionId = queryForm.region
+    }
+
+    const response = await axios.get('/statistics/monthly', { params })
     if (response.data.success) {
-      statisticsData.value = response.data.data.map(item => ({
-        month: item[0],
-        requestCount: item[1],
-        successCount: item[2]
+      statisticsData.value = (response.data.data || []).map(item => ({
+        // 兼容 H2 / MyBatis 返回的大写字段名
+        month: item.month_str || item.MONTH_STR || item.month || item.MONTH,
+        region: item.region_name || item.REGION_NAME,
+        serviceType: item.service_type || item.SERVICE_TYPE,
+        requestCount: item.request_count || item.REQUEST_COUNT || 0,
+        successCount: item.success_count || item.SUCCESS_COUNT || 0
       }))
     } else {
       ElMessage.error(response.data.message)
@@ -118,9 +143,24 @@ const handleReset = () => {
 
 const updateChart = () => {
   if (chartInstance) {
+    // 按月份汇总发布需求数和成功响应数
+    const monthMap = new Map()
+    statisticsData.value.forEach(item => {
+      if (!monthMap.has(item.month)) {
+        monthMap.set(item.month, { requestCount: 0, successCount: 0 })
+      }
+      const agg = monthMap.get(item.month)
+      agg.requestCount += item.requestCount || 0
+      agg.successCount += item.successCount || 0
+    })
+
+    const months = Array.from(monthMap.keys()).sort()
+    const requestSeries = months.map(m => monthMap.get(m).requestCount)
+    const successSeries = months.map(m => monthMap.get(m).successCount)
+
     const option = {
       title: {
-        text: '月度服务需求与成功响应统计',
+        text: '需求与成功响应月度趋势',
         left: 'center',
         textStyle: {
           color: '#333',
@@ -151,7 +191,7 @@ const updateChart = () => {
       },
       xAxis: {
         type: 'category',
-        data: statisticsData.value.map(item => item.month),
+        data: months,
         axisLabel: {
           color: '#666'
         },
@@ -185,7 +225,7 @@ const updateChart = () => {
           itemStyle: {
             color: '#409EFF'
           },
-          data: statisticsData.value.map(item => item.requestCount)
+          data: requestSeries
         },
         {
           name: '成功响应数',
@@ -194,7 +234,7 @@ const updateChart = () => {
           itemStyle: {
             color: '#67C23A'
           },
-          data: statisticsData.value.map(item => item.successCount)
+          data: successSeries
         }
       ]
     }
@@ -204,14 +244,13 @@ const updateChart = () => {
 
 onMounted(() => {
   loadRegions()
-  initChart()
   handleQuery()
 })
 
 watch(activeTab, (newVal) => {
   if (newVal === 'chart') {
     nextTick(() => {
-      updateChart()
+      initChart()
     })
   }
 })
@@ -219,11 +258,26 @@ watch(activeTab, (newVal) => {
 
 <style scoped>
 .statistics {
-  padding: 20px;
+  padding: 24px;
+  background-color: #f5f7fa;
 }
 
 h2 {
   margin: 0;
+}
+
+.chart-container {
+  width: 100%;
+  height: 420px;
+}
+
+.chart-empty {
+  height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #909399;
+  font-size: 14px;
 }
 </style>
 

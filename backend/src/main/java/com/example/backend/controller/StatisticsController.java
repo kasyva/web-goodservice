@@ -32,9 +32,10 @@ public class StatisticsController {
     @GetMapping("/monthly")
     public ResponseEntity<Map<String, Object>> getMonthlyStats(
             @RequestParam String startDate,
-            @RequestParam String endDate) {
+            @RequestParam String endDate,
+            @RequestParam(required = false) Integer regionId) {
         Map<String, Object> response = new HashMap<>();
-        List<Object> stats = successfulServiceMapper.getMonthlyStats(startDate, endDate);
+        List<Map<String, Object>> stats = successfulServiceMapper.getMonthlyStats(startDate, endDate, regionId);
         response.put("success", true);
         response.put("data", stats);
         return ResponseEntity.ok(response);
