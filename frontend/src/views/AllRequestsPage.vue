@@ -1,225 +1,143 @@
 <template>
   <div class="service-requests">
     <el-card>
-      <el-tabs v-model="activeTab" name="all-responses">
-        <el-tab-pane label="全部需要" name="responses">
-          <el-table
-              :data="pagedTableData"
-              v-loading="loading"
-              @row-click="handleRowClick"
-              style="width: 100%; margin-top: 10px;"
-          >
-            <!-- 服务类型：列过滤 -->
-            <el-table-column
-                prop="serviceType"
-                label="服务类型 "
-                width="110"
-                :filters="serviceTypeFilters"
-                :filter-method="filterServiceType"
-            />
+      <el-table
+          :data="pagedTableData"
+          v-loading="loading"
+          @row-click="handleRowClick"
+          style="width: 100%; margin-top: 10px;"
+      >
+        <!-- 服务类型：列过滤 -->
+        <el-table-column
+            prop="serviceType"
+            label="服务类型 "
+            width="110"
+            :filters="serviceTypeFilters"
+            :filter-method="filterServiceType"
+        />
 
-            <!-- 标题：右侧搜索图标 + 输入框（只搜标题） -->
-            <el-table-column prop="title" label="标题" width="230">
-              <template #header>
-                <div class="col-header-with-search">
-                  <span>标题</span>
-                  <ColumnSearch
-                      v-model="titleSearch"
-                      placeholder="搜索标题"
-                      @input="onFiltersChange"
-                  />
-                </div>
-              </template>
-              <template #default="scope">
-                {{ scope.row.title }}
-              </template>
-            </el-table-column>
+        <!-- 标题：右侧搜索图标 + 输入框（只搜标题） -->
+        <el-table-column prop="title" label="标题" width="230">
+          <template #header>
+            <div class="col-header-with-search">
+              <span>标题</span>
+              <ColumnSearch
+                  v-model="titleSearch"
+                  placeholder="搜索标题"
+                  @input="onFiltersChange"
+              />
+            </div>
+          </template>
+          <template #default="scope">
+            {{ scope.row.title }}
+          </template>
+        </el-table-column>
 
-            <!-- 地域：一列 + 文字旁边一个“下拉符号”，点了才弹出选择器 -->
-            <el-table-column label="地域" width="190">
-              <template #header>
-                <div class="col-header-with-search">
-                  <span>地域</span>
+        <!-- 地域：一列 + 文字旁边一个“下拉符号”，点了才弹出选择器 -->
+        <el-table-column label="地域" width="190">
+          <template #header>
+            <div class="col-header-with-search">
+              <span>地域</span>
 
-                  <el-popover
-                      trigger="click"
-                      placement="bottom"
-                      width="260"
-                  >
-                    <!-- 触发器：一个下拉小图标 -->
-                    <template #reference>
-                      <el-icon class="header-dropdown-icon" style="color: #303133;">
-                        <ArrowDown/>
-                      </el-icon>
-                    </template>
-
-                    <!-- 弹出的内容：级联选择器 -->
-                    <el-cascader
-                        v-model="regionValue"
-                        :options="regionOptions"
-                        clearable
-                        placeholder="选择省/市/区"
-                        style="width: 240px;"
-                        @change="onFiltersChange"
-                    />
-                  </el-popover>
-                </div>
-              </template>
-
-              <template #default="scope">
-                {{ scope.row.province }}-{{ scope.row.city }}-{{ scope.row.regionName }}
-              </template>
-            </el-table-column>
-
-            <!-- 发布者：右侧搜索图标 + 输入框（只搜发布者） -->
-            <el-table-column prop="realName" label="发布者" width="90">
-              <template #header>
-                <div class="col-header-with-search">
-                  <span>发布者</span>
-                  <ColumnSearch
-                      v-model="publisherSearch"
-                      placeholder="搜索发布者"
-                      @input="onFiltersChange"
-                  />
-                </div>
-              </template>
-              <template #default="scope">
-                {{ scope.row.realName }}
-              </template>
-            </el-table-column>
-
-            <!-- 发布时间：只日期，可排序 -->
-            <el-table-column
-                prop="createTime"
-                label="发布时间"
-                width="130"
-                sortable
-                :formatter="formatDate"
-            />
-
-            <!-- 修改时间：只日期，可排序 -->
-            <el-table-column
-                prop="updateTime"
-                label="修改时间"
-                width="130"
-                sortable
-                :formatter="formatDate"
-            />
-
-            <!-- 状态列 -->
-            <el-table-column
-                prop="currentStatus"
-                label="状态"
-                width="100"
-                :filters="statusFilters"
-                :filter-method="filterStatus"
-            />
-
-            <!-- 操作：保留“我服务”，并阻止冒泡 -->
-            <el-table-column label="操作" width="120">
-              <template #default="scope">
-                <el-button
-                    size="small"
-                    type="primary"
-                    plain
-                    round
-                    @click.stop="handleRespond(scope.row)"
-                >
-                  我服务
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <!-- 分页（这里只显示总数，不切数据，有需要再加逻辑） -->
-          <el-pagination
-              v-model:current-page="currentPage"
-              v-model:page-size="pageSize"
-              :total="filterTableData.length"
-              layout="total, prev, pager, next"
-              style="margin-top: 13px; margin-left: 10px; text-align: right;"
-          ></el-pagination>
-        </el-tab-pane>
-        <el-tab-pane label="我的服务" name="my-responses">
-          <el-table :data="responses" v-loading="loading">
-            <el-table-column prop="title" label="需求标题" width="200"></el-table-column>
-            <el-table-column prop="description" label="响应描述" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="status" label="状态" width="150">
-              <template #default="scope">
-                <el-tag :type="getStatusType(scope.row.status)">
-                  {{ getStatusText(scope.row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="200">
-              <template #default="scope">
-                <el-button size="small" v-if="scope.row.status === 0" @click="handleEdit(scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" v-if="scope.row.status === 0" @click="handleDelete(scope.row)">
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-
-        <el-tab-pane label="已接受的服务" name="accepted">
-          <el-card>
-            <el-table :data="acceptedServices" v-loading="loading">
-              <el-table-column prop="title" label="需求标题" width="200"></el-table-column>
-              <el-table-column prop="description" label="响应描述" show-overflow-tooltip></el-table-column>
-              <el-table-column prop="status" label="状态" width="100">
-                <template #default>
-                  <el-tag type="success">已接受</el-tag>
+              <el-popover
+                  trigger="click"
+                  placement="bottom"
+                  width="260"
+              >
+                <!-- 触发器：一个下拉小图标 -->
+                <template #reference>
+                  <el-icon class="header-dropdown-icon" style="color: #303133;">
+                    <ArrowDown/>
+                  </el-icon>
                 </template>
-              </el-table-column>
-            </el-table>
-          </el-card>
-        </el-tab-pane>
-      </el-tabs>
 
-      <el-dialog v-model="showDialog" title="编辑服务响应" width="500px">
-        <el-form :model="form" label-width="80px">
-          <el-form-item label="描述">
-            <el-input v-model="form.description" type="textarea"></el-input>
-          </el-form-item>
-          <el-form-item label="图片文件">
-            <el-upload
-                class="upload-demo"
-                :auto-upload="false"
-                :on-change="handleImageChange"
-                :on-remove="handleImageRemove"
-                :file-list="imageFileList"
-                list-type="picture"
-                accept="image/*"
-                :limit="1"
+                <!-- 弹出的内容：级联选择器 -->
+                <el-cascader
+                    v-model="regionValue"
+                    :options="regionOptions"
+                    clearable
+                    placeholder="选择省/市/区"
+                    style="width: 240px;"
+                    @change="onFiltersChange"
+                />
+              </el-popover>
+            </div>
+          </template>
+
+          <template #default="scope">
+            {{ scope.row.province }}-{{ scope.row.city }}-{{ scope.row.regionName }}
+          </template>
+        </el-table-column>
+
+        <!-- 发布者：右侧搜索图标 + 输入框（只搜发布者） -->
+        <el-table-column prop="realName" label="发布者" width="90">
+          <template #header>
+            <div class="col-header-with-search">
+              <span>发布者</span>
+              <ColumnSearch
+                  v-model="publisherSearch"
+                  placeholder="搜索发布者"
+                  @input="onFiltersChange"
+              />
+            </div>
+          </template>
+          <template #default="scope">
+            {{ scope.row.realName }}
+          </template>
+        </el-table-column>
+
+        <!-- 发布时间：只日期，可排序 -->
+        <el-table-column
+            prop="createTime"
+            label="发布时间"
+            width="130"
+            sortable
+            :formatter="formatDate"
+        />
+
+        <!-- 修改时间：只日期，可排序 -->
+        <el-table-column
+            prop="updateTime"
+            label="修改时间"
+            width="130"
+            sortable
+            :formatter="formatDate"
+        />
+
+        <!-- 状态列 -->
+        <el-table-column
+            prop="currentStatus"
+            label="状态"
+            width="100"
+            :filters="statusFilters"
+            :filter-method="filterStatus"
+        />
+
+        <!-- 操作：删除该需求 -->
+        <el-table-column label="操作" width="120">
+          <template #default="scope">
+            <el-button
+                size="small"
+                type="danger"
+                plain
+                round
+                @click.stop="handleDeleteRequest(scope.row)"
             >
-              <el-button type="primary">点击上传图片</el-button>
-            </el-upload>
-          </el-form-item>
-          <el-form-item label="视频文件">
-            <el-upload
-                class="upload-demo"
-                :auto-upload="false"
-                :on-change="handleVideoChange"
-                :on-remove="handleVideoRemove"
-                :file-list="videoFileList"
-                list-type="text"
-                accept="video/*"
-                :limit="1"
-            >
-              <el-button type="primary">点击上传视频</el-button>
-            </el-upload>
-          </el-form-item>
-        </el-form>
-        <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="showDialog = false">取消</el-button>
-          <el-button type="primary" @click="handleSave">保存</el-button>
-        </span>
-        </template>
-      </el-dialog>
+              删除
+            </el-button>
 
+          </template>
+        </el-table-column>
+      </el-table>
 
+      <!-- 分页（这里只显示总数，不切数据，有需要再加逻辑） -->
+      <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :total="filterTableData.length"
+          layout="total, prev, pager, next"
+          style="margin-top: 13px; margin-left: 10px; text-align: right;"
+      ></el-pagination>
     </el-card>
 
     <!-- 详情对话框 -->
@@ -286,109 +204,21 @@
         <el-button @click="showDetailDialog = false">关闭</el-button>
       </template>
     </el-dialog>
-
-    <!-- 响应对话框（我服务） -->
-    <el-dialog title="我服务" v-model="showRespondDialog" width="600px">
-      <el-form :model="responseForm" label-width="100px">
-        <el-form-item label="描述">
-          <el-input
-              v-model="responseForm.description"
-              type="textarea"
-              :rows="4"
-              placeholder="请输入您的服务描述"
-          ></el-input>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="showRespondDialog = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitResponse">提交</el-button>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import {reactive, ref, computed, onMounted} from "vue";
 import axios from "../axios";
-import { useRouter } from 'vue-router'
-import {ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox} from "element-plus";
+import {ElDialog, ElMessage, ElMessageBox} from "element-plus";
 import ColumnSearch from "@/components/ColumnSearch.vue";
 import {ArrowDown} from "@element-plus/icons-vue";
 
-const router = useRouter()
-
-const activeTab = ref('all-responses')
 const responses = ref([])
 const acceptedServices = ref([])
 
 const requests = ref([]);
 const loading = ref(false);
-
-const showDialog = ref(false)
-const editingId = ref(null)
-const form = reactive({
-  description: '',
-})
-
-const imageFileList = ref([])
-const videoFileList = ref([])
-
-const getBase64 = (file) => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = error => reject(error)
-  })
-}
-
-const getStatusText = (status) => {
-  const statusMap = {
-    0: '待接受',
-    1: '已同意',
-    2: '已拒绝',
-    3: '已取消'
-  }
-  return statusMap[status] || '未知'
-}
-
-const getStatusType = (status) => {
-  const typeMap = {
-    0: 'warning',
-    1: 'success',
-    2: 'danger',
-    3: 'info'
-  }
-  return typeMap[status] || 'info'
-}
-
-const handleImageChange = async (file, fileList) => {
-  imageFileList.value = fileList
-  if (file.raw) {
-    form.imageFiles = await getBase64(file.raw)
-  } else {
-    form.imageFiles = null
-  }
-}
-
-const handleImageRemove = (file, fileList) => {
-  imageFileList.value = fileList
-  form.imageFiles = null
-}
-
-const handleVideoChange = async (file, fileList) => {
-  videoFileList.value = fileList
-  if (file.raw) {
-    form.videoFiles = await getBase64(file.raw)
-  } else {
-    form.videoFiles = null
-  }
-}
-
-const handleVideoRemove = (file, fileList) => {
-  videoFileList.value = fileList
-  form.videoFiles = null
-}
 
 const loadResponses = async () => {
   loading.value = true
@@ -414,64 +244,6 @@ const loadAcceptedServices = async () => {
     }
   } catch (error) {
     console.error('加载已接受服务失败', error)
-  }
-}
-
-const handleEdit = async (row) => {
-  editingId.value = row.id
-  try {
-    const response = await axios.get(`/service-responses/${row.id}`)
-    if (response.data.success) {
-      const responseDetails = response.data.data
-      form.description = responseDetails.description
-      form.imageFiles = responseDetails.imageFiles
-      form.videoFiles = responseDetails.videoFiles
-
-      imageFileList.value = responseDetails.imageFiles ? [{ name: 'image', url: responseDetails.imageFiles }] : []
-      videoFileList.value = responseDetails.videoFiles ? [{ name: 'video', url: responseDetails.videoFiles }] : []
-      showDialog.value = true
-    } else {
-      ElMessage.error('加载服务响应详情失败：' + response.data.message)
-    }
-  } catch (error) {
-    ElMessage.error('加载服务响应详情失败：' + (error.response?.data?.message || error.message))
-  }
-}
-
-const handleDelete = async (row) => {
-  ElMessageBox.confirm('确定删除吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      const response = await axios.delete(`/service-responses/${row.id}`)
-      if (response.data.success) {
-        ElMessage.success('删除成功')
-        loadResponses()
-      } else {
-        ElMessage.error(response.data.message)
-      }
-    } catch (error) {
-      ElMessage.error('删除失败：' + (error.response?.data?.message || error.message))
-    }
-  })
-}
-
-const handleSave = async () => {
-  try {
-    const response = await axios.put(`/service-responses/${editingId.value}`, form)
-    if (response.data.success) {
-      ElMessage.success('保存成功')
-      showDialog.value = false
-      loadResponses()
-      imageFileList.value = []
-      videoFileList.value = []
-    } else {
-      ElMessage.error(response.data.message)
-    }
-  } catch (error) {
-    ElMessage.error('保存失败：' + (error.response?.data?.message || error.message))
   }
 }
 
@@ -606,35 +378,31 @@ const handleRowClick = (row) => {
   showDetailDialog.value = true;
 };
 
-// “我服务”
-const handleRespond = (row) => {
-  selectedRequest.value = row;
-  showRespondDialog.value = true;
-  responseForm.value.description = "";
-};
-
-const handleSubmitResponse = async () => {
+// 删除按钮
+const handleDeleteRequest = async (row) => {
   try {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const requestData = {
-      requestId: selectedRequest.value.id,
-      userId: user.id,
-      description: responseForm.value.description,
-      status: 0
-    };
-
-    const response = await axios.post("/service-responses", requestData);
-    if (response.data.success) {
-      ElMessage.success("提交成功");
-      showRespondDialog.value = false;
-      responseForm.value.description = "";
-    } else {
-      ElMessage.error(response.data.message);
-    }
-  } catch (error) {
-    ElMessage.error(
-        "提交失败：" + (error.response?.data?.message || error.message)
+    await ElMessageBox.confirm(
+      `确定要删除需求「${row.title}」吗？`,
+      "提示",
+      {
+        confirmButtonText: "删除",
+        cancelButtonText: "取消",
+        type: "warning",
+      }
     );
+
+    // 如果走到这里，说明点的是“删除”
+    const res = await axios.delete(`/service-requests/${row.id}`);
+    if (res.data.success) {
+      ElMessage.success("删除成功");
+      loadRequests();
+    } else {
+      ElMessage.error(res.data.message || "删除失败");
+    }
+
+  } catch (e) {
+    // 用户点了取消，不提示、不报错
+    console.log("用户取消删除操作");
   }
 };
 

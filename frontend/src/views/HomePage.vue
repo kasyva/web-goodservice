@@ -25,7 +25,7 @@ const userInfo = JSON.parse(localStorage.getItem("user") || "{}");
 const loginType = userInfo.type || "user";
 
 // 左侧菜单状态
-const activeTab = ref("all-requests");
+const activeTab = ref(loginType === "system" ? "all-requests" : "my-requests");
 
 const sidebarProps = computed(() => ({
   activeIndex: activeTab.value,
