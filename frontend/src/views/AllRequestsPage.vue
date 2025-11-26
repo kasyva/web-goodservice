@@ -20,7 +20,7 @@
         <!-- 标题：搜索图标 + 输入框 -->
         <el-table-column
             prop="title"
-            label="标题"
+            label="需求标题"
             width="230"
         >
           <template #header>
@@ -56,7 +56,7 @@
 
         </el-table-column>
 
-        <!-- 发布者：右侧搜索图标 + 输入框（只搜发布者） -->
+        <!-- 发布者：右侧搜索图标 + 输入框 -->
         <el-table-column
             prop="realName"
             label="发布者"
@@ -83,10 +83,10 @@
             :formatter="formatDate"
         />
 
-        <!-- 修改时间：精确到日，可排序 -->
+        <!-- 更新时间：精确到日，可排序 -->
         <el-table-column
             prop="updateTime"
-            label="修改时间"
+            label="更新时间"
             width="130"
             sortable
             :formatter="formatDate"
@@ -95,7 +95,7 @@
         <!-- 状态列 -->
         <el-table-column
             prop="currentStatus"
-            label="状态"
+            label="需求状态"
             width="100"
             column-key="currentStatus"
             :filters="statusFilters"
@@ -121,7 +121,7 @@
 
       </el-table>
 
-      <!-- 分页（这里只显示总数，不切数据，有需要再加逻辑） -->
+      <!-- 分页 -->
       <el-pagination
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
@@ -129,9 +129,10 @@
           layout="total, prev, pager, next"
           style="margin-top: 13px; margin-left: 10px; text-align: right;"
       ></el-pagination>
+
     </el-card>
 
-    <!-- 详情对话框 -->
+    <!-- 需求详情框 -->
     <el-dialog
         v-model="showDetailDialog"
         :title="selectedRequest?.title"
@@ -213,6 +214,25 @@ const loading = ref(false);
 
 const responses = ref([])
 const acceptedServices = ref([])
+
+
+const loadRequests = async () => {
+  loading.value = true;
+  try {
+    const response = await axios.get("/service-requests");
+    if (response.data.success) {
+      requests.value = response.data.data;
+    } else {
+      ElMessage.error(response.data.message);
+    }
+  } catch (error) {
+    ElMessage.error(
+        "加载失败：" + (error.response?.data?.message || error.message)
+    );
+  } finally {
+    loading.value = false;
+  }
+};
 
 const loadResponses = async () => {
   loading.value = true
@@ -320,8 +340,8 @@ const filterTableData = computed(() => {
 
 // 提交筛选的服务类型和状态
 const handleFilterChange = (filters) => {
-  selectedServiceType.value = filters.serviceType || [];       // 不再取 [0]
-  selectedStatus.value = filters.currentStatus || [];          // 不再取 [0]
+  selectedServiceType.value = filters.serviceType || [];
+  selectedStatus.value = filters.currentStatus || [];
   currentPage.value = 1;
 };
 
@@ -417,24 +437,6 @@ const handleDeleteRequest = async (row) => {
   }
 };
 
-// 加载需求列表
-const loadRequests = async () => {
-  loading.value = true;
-  try {
-    const response = await axios.get("/service-requests");
-    if (response.data.success) {
-      requests.value = response.data.data;
-    } else {
-      ElMessage.error(response.data.message);
-    }
-  } catch (error) {
-    ElMessage.error(
-        "加载失败：" + (error.response?.data?.message || error.message)
-    );
-  } finally {
-    loading.value = false;
-  }
-};
 
 onMounted(() => {
   loadRequests();
