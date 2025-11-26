@@ -5,6 +5,7 @@
           :data="pagedTableData"
           v-loading="loading"
           @row-click="handleRowClick"
+          @filter-change="handleFilterChange"
           style="width: 100%; margin-top: 10px;"
       >
         <!-- 服务类型：列过滤 -->
@@ -12,12 +13,16 @@
             prop="serviceType"
             label="服务类型 "
             width="110"
+            column-key="serviceType"
             :filters="serviceTypeFilters"
-            :filter-method="filterServiceType"
         />
 
-        <!-- 标题：右侧搜索图标 + 输入框（只搜标题） -->
-        <el-table-column prop="title" label="标题" width="230">
+        <!-- 标题：搜索图标 + 输入框 -->
+        <el-table-column
+            prop="title"
+            label="标题"
+            width="230"
+        >
           <template #header>
             <div class="col-header-with-search">
               <span>标题</span>
@@ -28,49 +33,35 @@
               />
             </div>
           </template>
-          <template #default="scope">
-            {{ scope.row.title }}
-          </template>
+
         </el-table-column>
 
-        <!-- 地域：一列 + 文字旁边一个“下拉符号”，点了才弹出选择器 -->
-        <el-table-column label="地域" width="190">
+        <!-- 地域：下拉符号 + 选择器 -->
+        <el-table-column
+            label="地域"
+            width="190"
+        >
           <template #header>
-            <div class="col-header-with-search">
-              <span>地域</span>
-
-              <el-popover
-                  trigger="click"
-                  placement="bottom"
-                  width="260"
-              >
-                <!-- 触发器：一个下拉小图标 -->
-                <template #reference>
-                  <el-icon class="header-dropdown-icon" style="color: #303133;">
-                    <ArrowDown/>
-                  </el-icon>
-                </template>
-
-                <!-- 弹出的内容：级联选择器 -->
-                <el-cascader
-                    v-model="regionValue"
-                    :options="regionOptions"
-                    clearable
-                    placeholder="选择省/市/区"
-                    style="width: 240px;"
-                    @change="onFiltersChange"
-                />
-              </el-popover>
-            </div>
+            <RegionFilter
+                v-model="regionValue"
+                :options="regionOptions"
+                trigger="click"
+                @change="onFiltersChange"
+            />
           </template>
 
           <template #default="scope">
             {{ scope.row.province }}-{{ scope.row.city }}-{{ scope.row.regionName }}
           </template>
+
         </el-table-column>
 
         <!-- 发布者：右侧搜索图标 + 输入框（只搜发布者） -->
-        <el-table-column prop="realName" label="发布者" width="90">
+        <el-table-column
+            prop="realName"
+            label="发布者"
+            width="90"
+        >
           <template #header>
             <div class="col-header-with-search">
               <span>发布者</span>
@@ -81,12 +72,9 @@
               />
             </div>
           </template>
-          <template #default="scope">
-            {{ scope.row.realName }}
-          </template>
         </el-table-column>
 
-        <!-- 发布时间：只日期，可排序 -->
+        <!-- 发布时间：精确到日，可排序 -->
         <el-table-column
             prop="createTime"
             label="发布时间"
@@ -95,7 +83,7 @@
             :formatter="formatDate"
         />
 
-        <!-- 修改时间：只日期，可排序 -->
+        <!-- 修改时间：精确到日，可排序 -->
         <el-table-column
             prop="updateTime"
             label="修改时间"
@@ -109,25 +97,28 @@
             prop="currentStatus"
             label="状态"
             width="100"
+            column-key="currentStatus"
             :filters="statusFilters"
-            :filter-method="filterStatus"
         />
 
         <!-- 操作：删除该需求 -->
-        <el-table-column label="操作" width="120">
+        <el-table-column
+            label="操作"
+            width="120"
+        >
           <template #default="scope">
             <el-button
                 size="small"
                 type="danger"
-                plain
-                round
+                plain round
                 @click.stop="handleDeleteRequest(scope.row)"
             >
               删除
             </el-button>
-
           </template>
+
         </el-table-column>
+
       </el-table>
 
       <!-- 分页（这里只显示总数，不切数据，有需要再加逻辑） -->
@@ -147,7 +138,11 @@
         width="800px"
         style="margin-top: 10px;"
     >
-      <el-descriptions :column="2" border v-if="selectedRequest">
+      <!-- 描述表格-->
+      <el-descriptions
+          :column="2"
+          border
+          v-if="selectedRequest">
         <el-descriptions-item label="服务类型">
           {{ selectedRequest.serviceType }}
         </el-descriptions-item>
@@ -161,24 +156,26 @@
           {{ selectedRequest.province }}-{{ selectedRequest.city }}-{{ selectedRequest.regionName }}
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ formatDateTime(selectedRequest.createTime) }}
+          {{ formatTime(selectedRequest.createTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="更新时间">
-          {{ formatDateTime(selectedRequest.updateTime) }}
+          {{ formatTime(selectedRequest.updateTime) }}
         </el-descriptions-item>
-        <el-descriptions-item label="状态">
+        <el-descriptions-item label="状态 ">
           {{ selectedRequest.currentStatus }}
         </el-descriptions-item>
       </el-descriptions>
 
-      <!-- 描述：单独块 -->
+      <!-- 描述块 -->
       <h3 style="margin-top: 20px;">描述</h3>
+      <!-- 文字 -->
       <div class="description-text">
         {{ selectedRequest?.description }}
       </div>
 
       <!-- 图片 -->
-      <h3 v-if="selectedRequest?.imageFiles" style="margin-top: 20px;">图片</h3>
+      <h3 v-if="selectedRequest?.imageFiles"
+          style="margin-top: 20px;">图片</h3>
       <div v-if="selectedRequest?.imageFiles">
         <img
             v-for="img in selectedRequest.imageFiles"
@@ -199,26 +196,23 @@
             class="detail-video"
         ></video>
       </div>
-
-      <template #footer>
-        <el-button @click="showDetailDialog = false">关闭</el-button>
-      </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import {reactive, ref, computed, onMounted} from "vue";
+import {ref, computed, onMounted} from "vue";
 import axios from "../axios";
 import {ElDialog, ElMessage, ElMessageBox} from "element-plus";
 import ColumnSearch from "@/components/ColumnSearch.vue";
-import {ArrowDown} from "@element-plus/icons-vue";
+import RegionFilter from "@/components/RegionFilter.vue";
 
-const responses = ref([])
-const acceptedServices = ref([])
 
 const requests = ref([]);
 const loading = ref(false);
+
+const responses = ref([])
+const acceptedServices = ref([])
 
 const loadResponses = async () => {
   loading.value = true
@@ -247,19 +241,20 @@ const loadAcceptedServices = async () => {
   }
 }
 
-// 分页（现在只是展示 total）
+// 分页
 const currentPage = ref(1);
 const pageSize = ref(10);
 
-// 详情 / 响应
+// 行点击 → 查看详情
+const selectedRequest = ref(null); // 选中的行
 const showDetailDialog = ref(false);
-const showRespondDialog = ref(false);
-const selectedRequest = ref(null);
-const responseForm = ref({
-  description: ""
-});
+const handleRowClick = (row) => {
+  selectedRequest.value = row;
+  showDetailDialog.value = true;
+};
 
-// 服务类型过滤（列 filters）
+
+// 服务类型过滤器
 const serviceTypeFilters = [
   {text: "管道维修", value: "管道维修"},
   {text: "助老服务", value: "助老服务"},
@@ -268,23 +263,82 @@ const serviceTypeFilters = [
   {text: "营养餐服务", value: "营养餐服务"},
   {text: "定期接送服务", value: "定期接送服务"}
 ];
-const filterServiceType = (value, row) => row.serviceType === value;
 
-// 状态过滤
+// 状态过滤器
 const statusFilters = [
   {text: "已接受", value: "已接受"},
   {text: "待服务", value: "待服务"},
   {text: "已取消", value: "已取消"}
 ];
-const filterStatus = (value, row) => row.currentStatus === value;
 
-// 标题搜索
-const titleSearch = ref("");
-// 发布者搜索
-const publisherSearch = ref("");
+// 按标题搜索 / 发布者搜索 / 地域级联过滤 / 服务类型过滤 / 状态过滤
+const titleSearch = ref(""); // 标题搜索
+const publisherSearch = ref(""); // 发布者搜索
+const regionValue = ref([]); // 地域级联选择的值：[省, 市, 区]
+const selectedStatus = ref([]); // 选中的状态
+const selectedServiceType = ref([]);   // 选中的服务类型
 
-// 地域级联选择的值：[省, 市, 区]
-const regionValue = ref([]);
+// 筛选后的表格数据
+const filterTableData = computed(() => {
+  let list = requests.value;
+
+  // 标题
+  if (titleSearch.value) {
+    const kw = titleSearch.value.toLowerCase();
+    list = list.filter(r => (r.title || "").toLowerCase().includes(kw));
+  }
+
+  // 发布者
+  if (publisherSearch.value) {
+    const kw = publisherSearch.value.toLowerCase();
+    list = list.filter(r => (r.realName || "").toLowerCase().includes(kw));
+  }
+
+  // 地域
+  if (regionValue.value.length) {
+    const [p, c, r] = regionValue.value;
+    list = list.filter(row => {
+      if (p && row.province !== p) return false;
+      if (c && row.city !== c) return false;
+      if (r && row.regionName !== r) return false;
+      return true;
+    });
+  }
+
+  // 服务类型
+  if (selectedServiceType.value.length) {
+    list = list.filter(r => selectedServiceType.value.includes(r.serviceType));
+  }
+
+  // 状态
+  if (selectedStatus.value.length) {
+    list = list.filter(r => selectedStatus.value.includes(r.currentStatus));
+  }
+
+  return list;
+});
+
+// 提交筛选的服务类型和状态
+const handleFilterChange = (filters) => {
+  selectedServiceType.value = filters.serviceType || [];       // 不再取 [0]
+  selectedStatus.value = filters.currentStatus || [];          // 不再取 [0]
+  currentPage.value = 1;
+};
+
+
+// 表格按分页切片
+const pagedTableData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value;
+  const end = start + pageSize.value;
+  return filterTableData.value.slice(start, end);
+});
+
+
+// 搜索/地域改变后，重置页码
+const onFiltersChange = () => {
+  currentPage.value = 1;
+};
+
 
 // 根据数据动态生成级联选项
 const regionOptions = computed(() => {
@@ -320,78 +374,35 @@ const regionOptions = computed(() => {
   return opts;
 });
 
-// 统一处理：搜索/地域改变后，重置页码
-const onFiltersChange = () => {
-  currentPage.value = 1;
-};
 
-// 前端过滤：按标题搜索 / 发布者搜索 / 地域级联过滤
-const filterTableData = computed(() =>
-    requests.value.filter((row) => {
-      // 标题搜索
-      if (titleSearch.value) {
-        const t = (row.title || "").toLowerCase();
-        if (!t.includes(titleSearch.value.toLowerCase())) return false;
-      }
-
-      // 发布者搜索
-      if (publisherSearch.value) {
-        const n = (row.realName || "").toLowerCase();
-        if (!n.includes(publisherSearch.value.toLowerCase())) return false;
-      }
-
-      // 地域过滤
-      if (regionValue.value.length) {
-        const [p, c, r] = regionValue.value;
-        if (p && row.province !== p) return false;
-        if (c && row.city !== c) return false;
-        if (r && row.regionName !== r) return false;
-      }
-
-      return true;
-    })
-);
-
-// 表格按分页切片
-const pagedTableData = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-  const end = start + pageSize.value;
-  return filterTableData.value.slice(start, end);
-});
-
-// 列表里的日期：只到 yyyy-MM-dd
+// 日期格式化：yyyy-MM-dd
 const formatDate = (_row, _column, cellValue) => {
   if (!cellValue) return "";
   return String(cellValue).substring(0, 10);
 };
 
-// 详情里的时间：到秒 yyyy-MM-dd HH:mm:ss
-const formatDateTime = (value) => {
+// 时间格式化：yyyy-MM-dd HH:mm:ss
+const formatTime = (value) => {
   if (!value) return "";
   const str = String(value).replace("T", " ");
   return str.split(".")[0];
 };
 
-// 行点击 → 查看详情
-const handleRowClick = (row) => {
-  selectedRequest.value = row;
-  showDetailDialog.value = true;
-};
 
 // 删除按钮
 const handleDeleteRequest = async (row) => {
   try {
     await ElMessageBox.confirm(
-      `确定要删除需求「${row.title}」吗？`,
-      "提示",
-      {
-        confirmButtonText: "删除",
-        cancelButtonText: "取消",
-        type: "warning",
-      }
+        `确定要删除需求「${row.title}」吗？`,
+        "提示",
+        {
+          confirmButtonText: "删除",
+          cancelButtonText: "取消",
+          type: "warning",
+        }
     );
 
-    // 如果走到这里，说明点的是“删除”
+    // 点击了删除
     const res = await axios.delete(`/service-requests/${row.id}`);
     if (res.data.success) {
       ElMessage.success("删除成功");
@@ -437,12 +448,6 @@ onMounted(() => {
   padding: 10px;
 }
 
-.header-filters {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 h2 {
   margin: 0;
 }
@@ -454,19 +459,6 @@ h2 {
   gap: 6px;
 }
 
-.header-search-icon {
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.header-search-input {
-  max-width: 180px;
-}
-
-/* 地域级联，在表头里靠右一点 */
-.region-cascader {
-  min-width: 180px;
-}
 
 /* 整行可点击，光标变手型 */
 ::v-deep(.el-table__row) {
