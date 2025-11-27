@@ -3,14 +3,17 @@
 <template>
   <div class="common-layout">
     <el-container class="card-container">
-      <el-header class="header-bar">
-        <div class="header-left">
+
+      <el-container style="flex: 1;">
+        <el-aside class="aside-bar" width="240px">
+          <div class="header-left">
           <el-icon :size="32" color="#ed6351ff" class="hotel-icon">
             <HomeFilled/>
           </el-icon>
           <span class="zhi-mang-xing-regular">好服务平台</span>
         </div>
-        <div class="header-right">
+          <component :is="sidebarComponent" v-bind="sidebarProps"/>
+          <div class="header-right">
           <!-- 控制登出按钮是否显示 -->
           <el-button v-if="showLogoutButton" type="text" @click="logout">
             <el-icon :size="25" color="#ed6351ff">
@@ -19,11 +22,6 @@
             <span class="logout-font">登出</span>
           </el-button>
         </div>
-      </el-header>
-
-      <el-container style="flex: 1;">
-        <el-aside class="aside-bar" width="240px">
-          <component :is="sidebarComponent" v-bind="sidebarProps"/>
         </el-aside>
         <el-main class="main-part">
           <slot/>
@@ -112,6 +110,13 @@ export default {
 }
 
 .header-left {
+  margin: 14px 0 10px 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-right {
+  margin: 14px 0 10px 5px;
   display: flex;
   align-items: center;
   gap: 8px;

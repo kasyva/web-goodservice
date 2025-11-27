@@ -1,10 +1,11 @@
 <template>
   <div class="statistics">
+    <el-row>
+    <el-col :span="24">
+      <div class="grid-content ep-bg-purple-dark" />
+    </el-col>
+  </el-row>
     <el-card>
-      <template #header>
-        <h2>统计分析</h2>
-      </template>
-      
       <el-form :inline="true" :model="queryForm">
         <el-form-item label="起始年月">
           <el-date-picker v-model="queryForm.startDate" type="month" format="YYYY-MM"></el-date-picker>
@@ -15,7 +16,8 @@
         <el-form-item label="地域">
           <el-select v-model="queryForm.region" placeholder="请选择地域">
             <el-option label="全部" value=""></el-option>
-            <el-option v-for="region in regions" :key="region.id" :label="region.regionName" :value="region.id"></el-option>
+            <el-option v-for="region in regions" :key="region.id" :label="region.regionName"
+                       :value="region.id"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -24,30 +26,28 @@
         </el-form-item>
       </el-form>
 
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="列表统计" name="table">
-          <el-table :data="statisticsData" v-loading="loading" :empty-text="loading ? '加载中...' : '暂无统计数据'">
-            <el-table-column prop="month" label="月份" width="120"></el-table-column>
-            <el-table-column prop="region" label="地域" width="200"></el-table-column>
-            <el-table-column prop="serviceType" label="服务类型" width="150"></el-table-column>
-            <el-table-column prop="requestCount" label="发布需求数" width="120"></el-table-column>
-            <el-table-column prop="successCount" label="成功响应数" width="120"></el-table-column>
-          </el-table>
-        </el-tab-pane>
-        
-        <el-tab-pane label="图表统计" name="chart">
-          <div ref="chartRef" class="chart-container"></div>
-        </el-tab-pane>
-      </el-tabs>
+      <el-card>
+        <el-table :data="statisticsData" v-loading="loading" :empty-text="loading ? '加载中...' : '暂无统计数据'">
+          <el-table-column prop="month" label="月份" width="120"></el-table-column>
+          <el-table-column prop="region" label="地域" width="200"></el-table-column>
+          <el-table-column prop="serviceType" label="服务类型" width="150"></el-table-column>
+          <el-table-column prop="requestCount" label="发布需求数" width="120"></el-table-column>
+          <el-table-column prop="successCount" label="成功响应数" width="120"></el-table-column>
+        </el-table>
+      </el-card>
+
+      <el-card>
+        <div ref="chartRef" class="chart-container"></div>
+      </el-card>
     </el-card>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref, onMounted, nextTick, watch } from 'vue'
+import {reactive, ref, onMounted, nextTick} from 'vue'
 import axios from '../axios'
 import * as echarts from 'echarts'
-import { ElMessage } from 'element-plus'
+import {ElMessage} from 'element-plus'
 
 const queryForm = reactive({
   startDate: new Date(new Date().setMonth(new Date().getMonth() - 6)),
@@ -57,7 +57,6 @@ const queryForm = reactive({
 const statisticsData = ref([])
 const loading = ref(false)
 const regions = ref([])
-const activeTab = ref('table')
 const chartRef = ref(null)
 let chartInstance = null
 
@@ -76,7 +75,7 @@ const initChart = () => {
   nextTick(() => {
     if (!chartRef.value) return
 
-    const { clientWidth, clientHeight } = chartRef.value
+    const {clientWidth, clientHeight} = chartRef.value
     if (!clientWidth || !clientHeight) {
       // 容器尚未可见，稍后再尝试
       setTimeout(() => initChart(), 100)
@@ -111,7 +110,7 @@ const handleQuery = async () => {
       params.regionId = queryForm.region
     }
 
-    const response = await axios.get('/statistics/monthly', { params })
+    const response = await axios.get('/statistics/monthly', {params})
     if (response.data.success) {
       statisticsData.value = (response.data.data || []).map(item => ({
         // 兼容 H2 / MyBatis 返回的大写字段名
@@ -124,10 +123,9 @@ const handleQuery = async () => {
     } else {
       ElMessage.error(response.data.message)
     }
-    
-    if (activeTab.value === 'chart') {
-      updateChart()
-    }
+
+    updateChart()
+
   } catch (error) {
     ElMessage.error('查询失败：' + (error.response?.data?.message || error.message))
   } finally {
@@ -147,7 +145,7 @@ const updateChart = () => {
     const monthMap = new Map()
     statisticsData.value.forEach(item => {
       if (!monthMap.has(item.month)) {
-        monthMap.set(item.month, { requestCount: 0, successCount: 0 })
+        monthMap.set(item.month, {requestCount: 0, successCount: 0})
       }
       const agg = monthMap.get(item.month)
       agg.requestCount += item.requestCount || 0
@@ -177,7 +175,7 @@ const updateChart = () => {
           let res = params[0].name + '<br/>';
           params.forEach(item => {
             res += `<span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${item.color};"></span>` +
-                   `${item.seriesName}: ${item.value}<br/>`;
+                `${item.seriesName}: ${item.value}<br/>`;
           });
           return res;
         }
@@ -245,18 +243,30 @@ const updateChart = () => {
 onMounted(() => {
   loadRegions()
   handleQuery()
+  initChart()
 })
 
-watch(activeTab, (newVal) => {
-  if (newVal === 'chart') {
-    nextTick(() => {
-      initChart()
-    })
-  }
-})
 </script>
 
 <style scoped>
+.el-row {
+  margin-bottom: 20px;
+}
+
+.el-row:last-child {
+  margin-bottom: 0;
+}
+
+.el-col {
+  border-radius: 4px;
+}
+
+.grid-content {
+  border-radius: 4px;
+  min-height: 36px;
+}
+
+
 .statistics {
   padding: 24px;
   background-color: #f5f7fa;
