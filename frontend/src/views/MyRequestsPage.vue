@@ -360,8 +360,7 @@ const serviceTypeFilters = [
 const statusFilters = [
   {text: "已发布", value: "已发布"},
   {text: "待确认", value: "待确认"},
-  {text: "已同意", value: "已同意"},
-  {text: "已取消", value: "已取消"}
+  {text: "已同意", value: "已同意"}
 ];
 
 // 格式化日期
@@ -471,13 +470,10 @@ const handleRowClick = (row) => {
   showDetailDialog.value = true;
 };
 
-// 需求状态展示：已发布 / 待确认 / 已确认 / 已取消
+// 需求状态展示：已发布 / 待确认 / 已确认
 const getRequestStatus = (row) => {
   const text = row.currentStatus || '已发布'
 
-  if (text === '已取消') {
-    return { text, type: 'info' }
-  }
   if (text === '已同意') {
     return { text, type: 'success' }
   }

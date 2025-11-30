@@ -37,16 +37,8 @@ public class ServiceRequestController {
         }
 
         for (ServiceRequest req : requests) {
-
-            // 如果需求本身已取消
-            if (req.getStatus() == -1) {
-                req.setCurrentStatus("已取消");
-                continue;
-            }
-
             // 获取所有响应
             List<ServiceResponse> responses = serviceResponseMapper.findByRequestId(req.getId());
-
 
             if (responses.stream().anyMatch(r -> r.getStatus() == 1)) {
                 req.setCurrentStatus("已接受");
@@ -84,13 +76,6 @@ public class ServiceRequestController {
 
         // 为当前用户的每个需求计算汇总状态
         for (ServiceRequest req : requests) {
-
-            // 需求本身已取消
-            if (req.getStatus() != null && req.getStatus() == -1) {
-                req.setCurrentStatus("已取消");
-                continue;
-            }
-
             // 获取所有响应
             List<ServiceResponse> responses = serviceResponseMapper.findByRequestId(req.getId());
 
