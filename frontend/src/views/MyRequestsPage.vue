@@ -13,14 +13,15 @@
         v-loading="loading" 
         style="width: 100%"
         @row-click="handleRowClick"
+        @filter-change="handleFilterChange"
       >
         <!-- 服务类型：带筛选 -->
         <el-table-column 
           prop="serviceType" 
-          label="服务类型" 
+          label="服务类型 " 
           width="120"
+          column-key="serviceType"
           :filters="serviceTypeFilters"
-          :filter-method="filterServiceType"
         />
 
         <!-- 标题：带搜索 -->
@@ -41,37 +42,23 @@
         </el-table-column>
 
         <!-- 地域：级联过滤 -->
-        <el-table-column label="地域" width="180">
+        <el-table-column
+            label="地域"
+            width="190"
+        >
           <template #header>
-            <div class="col-header-with-search">
-              <span>地域</span>
-              <el-popover
-                  trigger="click"
-                  placement="bottom"
-                  width="260"
-              >
-                <!-- 触发器：一个下拉小图标 -->
-                <template #reference>
-                  <el-icon class="header-dropdown-icon" style="color: #303133; cursor: pointer;">
-                    <ArrowDown/>
-                  </el-icon>
-                </template>
-
-                <!-- 弹出的内容：级联选择器 -->
-                <el-cascader
-                    v-model="regionValue"
-                    :options="regionOptions"
-                    clearable
-                    placeholder="选择省/市/区"
-                    style="width: 240px;"
-                    @change="onFiltersChange"
-                />
-              </el-popover>
-            </div>
+            <RegionFilter
+                v-model="regionValue"
+                :options="regionOptions"
+                trigger="click"
+                @change="onFiltersChange"
+            />
           </template>
+
           <template #default="scope">
             {{ scope.row.province }}-{{ scope.row.city }}-{{ scope.row.regionName }}
           </template>
+
         </el-table-column>
 
         <!-- 发布时间 -->
@@ -95,10 +82,10 @@
         <!-- 状态：带筛选 -->
         <el-table-column 
           prop="status" 
-          label="状态" 
+          label="状态 " 
           width="100"
+          column-key="status"
           :filters="statusFilters"
-          :filter-method="filterStatus"
         >
           <template #default="scope">
             <el-tag :type="getRequestStatus(scope.row).type">
@@ -314,7 +301,7 @@ import axios from '../axios'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ColumnSearch from "@/components/ColumnSearch.vue";
-import { ArrowDown } from "@element-plus/icons-vue";
+import RegionFilter from "@/components/RegionFilter.vue";
 
 const router = useRouter()
 
@@ -356,6 +343,8 @@ const currentPage = ref(1);
 const pageSize = ref(10);
 const titleSearch = ref("");
 const regionValue = ref([]);
+const selectedServiceType = ref([]); // 选中的服务类型
+const selectedStatus = ref([]); // 选中的状态
 
 // 服务类型过滤
 const serviceTypeFilters = [
@@ -366,7 +355,6 @@ const serviceTypeFilters = [
   {text: "营养餐服务", value: "营养餐服务"},
   {text: "定期接送服务", value: "定期接送服务"}
 ];
-const filterServiceType = (value, row) => row.serviceType === value;
 
 // 状态过滤
 const statusFilters = [
@@ -375,10 +363,6 @@ const statusFilters = [
   {text: "已同意", value: "已同意"},
   {text: "已取消", value: "已取消"}
 ];
-const filterStatus = (value, row) => {
-  const status = getRequestStatus(row).text;
-  return status === value;
-};
 
 // 格式化日期
 const formatDate = (_row, _column, cellValue) => {
@@ -393,6 +377,13 @@ const formatDateTime = (value) => {
 };
 
 const onFiltersChange = () => {
+  currentPage.value = 1;
+};
+
+// 提交筛选的服务类型和状态
+const handleFilterChange = (filters) => {
+  selectedServiceType.value = filters.serviceType || [];
+  selectedStatus.value = filters.status || [];
   currentPage.value = 1;
 };
 
@@ -431,23 +422,41 @@ const regionOptions = computed(() => {
 });
 
 // 过滤数据
-const filterTableData = computed(() =>
-    requests.value.filter((row) => {
-      // 标题搜索
-      if (titleSearch.value) {
-        const t = (row.title || "").toLowerCase();
-        if (!t.includes(titleSearch.value.toLowerCase())) return false;
-      }
-      // 地域过滤
-      if (regionValue.value.length) {
-        const [p, c, r] = regionValue.value;
-        if (p && row.province !== p) return false;
-        if (c && row.city !== c) return false;
-        if (r && row.regionName !== r) return false;
-      }
+const filterTableData = computed(() => {
+  let list = requests.value;
+
+  // 标题搜索
+  if (titleSearch.value) {
+    const kw = titleSearch.value.toLowerCase();
+    list = list.filter(r => (r.title || "").toLowerCase().includes(kw));
+  }
+
+  // 地域过滤
+  if (regionValue.value.length) {
+    const [p, c, r] = regionValue.value;
+    list = list.filter(row => {
+      if (p && row.province !== p) return false;
+      if (c && row.city !== c) return false;
+      if (r && row.regionName !== r) return false;
       return true;
-    })
-);
+    });
+  }
+
+  // 服务类型过滤
+  if (selectedServiceType.value.length) {
+    list = list.filter(r => selectedServiceType.value.includes(r.serviceType));
+  }
+
+  // 状态过滤
+  if (selectedStatus.value.length) {
+    list = list.filter(r => {
+      const statusText = getRequestStatus(r).text;
+      return selectedStatus.value.includes(statusText);
+    });
+  }
+
+  return list;
+});
 
 // 分页数据
 const pagedTableData = computed(() => {

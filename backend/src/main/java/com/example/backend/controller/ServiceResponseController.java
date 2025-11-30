@@ -33,6 +33,59 @@ public class ServiceResponseController {
         this.regionMapper = regionMapper;
     }
 
+    @GetMapping
+    public ResponseEntity<Map<String, Object>> getAllResponses() {
+        Map<String, Object> response = new HashMap<>();
+        List<ServiceResponse> respList = serviceResponseMapper.findAll();
+
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        for (ServiceResponse sr : respList) {
+            ServiceRequest req = serviceRequestMapper.findByIdWithDetails(sr.getRequestId());
+            if (req == null) continue;
+
+            Region region = regionMapper.findById(req.getRegionId());
+
+            Map<String, Object> item = new HashMap<>();
+
+            item.put("id", sr.getId());
+            item.put("requestId", sr.getRequestId());
+            item.put("userId", sr.getUserId());
+            item.put("description", sr.getDescription());
+            item.put("imageFiles", sr.getImageFiles());
+            item.put("videoFiles", sr.getVideoFiles());
+            item.put("status", sr.getStatus());
+            item.put("createTime", sr.getCreateTime());
+            item.put("updateTime", sr.getUpdateTime());
+
+            // 用户信息
+            item.put("realName", sr.getRealName());
+            item.put("username", sr.getUsername());
+            item.put("phone", sr.getPhone());
+            item.put("title", sr.getTitle());
+
+            // 服务类型
+            item.put("serviceType", req.getServiceType());
+
+            // 地域
+            if (region != null) {
+                item.put("province", region.getProvince());
+                item.put("city", region.getCity());
+                item.put("regionName", region.getRegionName());
+            } else {
+                item.put("province", null);
+                item.put("city", null);
+                item.put("regionName", null);
+            }
+
+            result.add(item);
+        }
+
+        response.put("success", true);
+        response.put("data", result);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/request/{requestId}")
     public ResponseEntity<Map<String, Object>> getResponsesByRequest(@PathVariable Integer requestId) {
         Map<String, Object> response = new HashMap<>();

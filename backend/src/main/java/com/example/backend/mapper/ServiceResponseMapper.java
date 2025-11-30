@@ -33,6 +33,13 @@ public interface ServiceResponseMapper {
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
+            "ORDER BY sr.create_time DESC")
+    List<ServiceResponse> findAll();
+
+    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title " +
+            "FROM service_responses sr " +
+            "LEFT JOIN users u ON sr.user_id = u.id " +
+            "LEFT JOIN service_requests req ON sr.request_id = req.id " +
             "WHERE sr.request_id = #{requestId}")
     List<ServiceResponse> findByRequestId(Integer requestId);
 
