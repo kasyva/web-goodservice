@@ -32,23 +32,23 @@ VALUES ('TYPE005', '营养餐服务', '提供营养餐配送');
 INSERT INTO service_types (type_code, type_name, description)
 VALUES ('TYPE006', '定期接送服务', '定期接送服务');
 
--- 插入测试数据：我需要服务需求
-INSERT INTO service_requests (user_id, region_id, service_type, title, description, status)
-VALUES (2, 1, '管道维修', '家里水龙头漏水，需要维修', '厕所水龙头一直漏水，希望有经验的师傅帮忙维修一下', 0);
+-- 插入测试数据：我需要服务需求（已注释，避免自动创建测试数据）
+-- INSERT INTO service_requests (user_id, region_id, service_type, title, description, status)
+-- VALUES (2, 1, '管道维修', '家里水龙头漏水，需要维修', '厕所水龙头一直漏水，希望有经验的师傅帮忙维修一下', 0);
 
-INSERT INTO service_requests (user_id, region_id, service_type, title, description, status)
-VALUES (2, 2, '助老服务', '帮老人买菜和购物', '希望有爱心人士帮助家中老人买菜和购物，每周2-3次', 0);
+-- INSERT INTO service_requests (user_id, region_id, service_type, title, description, status)
+-- VALUES (2, 2, '助老服务', '帮老人买菜和购物', '希望有爱心人士帮助家中老人买菜和购物，每周2-3次', 0);
 
-INSERT INTO service_requests (user_id, region_id, service_type, title, description, status)
-VALUES (3, 3, '保洁服务', '需要全屋深度清洁', '搬家后需要彻底清洁，包括厨房、卫生间等', 0);
+-- INSERT INTO service_requests (user_id, region_id, service_type, title, description, status)
+-- VALUES (3, 3, '保洁服务', '需要全屋深度清洁', '搬家后需要彻底清洁，包括厨房、卫生间等', 0);
 
--- 插入测试数据：我服务响应
-INSERT INTO service_responses (request_id, user_id, description, status)
-VALUES (1, 3, '我有多年的维修经验，可以帮您修理水龙头', 0);
+-- 插入测试数据：我服务响应（已注释，避免自动创建测试数据）
+-- INSERT INTO service_responses (request_id, user_id, description, status)
+-- VALUES (1, 3, '我有多年的维修经验，可以帮您修理水龙头', 0);
 
-INSERT INTO service_responses (request_id, user_id, description, status)
-VALUES (2, 2, '我可以帮忙采购，每周固定时间上门', 0);
+-- INSERT INTO service_responses (request_id, user_id, description, status)
+-- VALUES (2, 2, '我可以帮忙采购，每周固定时间上门', 0);
 
--- 插入测试数据：成功的服务
-INSERT INTO successful_services (request_id, request_user_id, response_id, response_user_id, accept_date)
-VALUES (1, 2, 1, 3, '2024-01-15');
+-- 插入测试数据：成功的服务（已注释，避免自动创建测试数据）
+-- INSERT INTO successful_services (request_id, request_user_id, response_id, response_user_id, accept_date)
+-- VALUES (1, 2, 1, 3, '2024-01-15');
