@@ -287,8 +287,7 @@ const serviceTypeFilters = [
 // 状态过滤器
 const statusFilters = [
   {text: "已接受", value: "已接受"},
-  {text: "待服务", value: "待服务"},
-  {text: "已取消", value: "已取消"}
+  {text: "待服务", value: "待服务"}
 ];
 
 // 按标题搜索 / 发布者搜索 / 地域级联过滤 / 服务类型过滤 / 状态过滤

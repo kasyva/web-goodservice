@@ -491,7 +491,7 @@ const serviceTypeFilters = [
 const statusFilters = [
   {text: "待服务", value: "待服务"},
   {text: "已接受", value: "已接受"},
-  {text: "已取消", value: "已取消"}
+  //{text: "已取消", value: "已取消"}
 ];
 // 状态过滤器：我的服务
 const myStatusFilters = [

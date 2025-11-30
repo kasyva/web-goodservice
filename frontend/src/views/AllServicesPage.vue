@@ -256,7 +256,7 @@ const statusFilters = [
   {text: "待接受", value: 0},
   {text: "已同意", value: 1},
   {text: "已拒绝", value: 2},
-  {text: "已取消", value: 3}
+ // {text: "已取消", value: 3}
 ];
 
 // 状态文本映射
@@ -265,7 +265,7 @@ const statusText = (status) => {
     0: '待接受',
     1: '已同意',
     2: '已拒绝',
-    3: '已取消'
+  //  3: '已取消'
   }
   return map[status] ?? '未知'
 }
