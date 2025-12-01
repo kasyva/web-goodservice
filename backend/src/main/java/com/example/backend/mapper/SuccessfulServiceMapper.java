@@ -39,9 +39,9 @@ public interface SuccessfulServiceMapper {
             "COALESCE(r.region_name, '全部') AS region_name, " +
             "sr.service_type AS service_type, " +
             "COUNT(DISTINCT sr.id) AS request_count, " +
-            "COUNT(DISTINCT ss.id) AS success_count " +
+            "COUNT(DISTINCT CASE WHEN resp.status = 1 THEN resp.id END) AS success_count " +
             "FROM service_requests sr " +
-            "LEFT JOIN successful_services ss ON sr.id = ss.request_id " +
+            "LEFT JOIN service_responses resp ON sr.id = resp.request_id " +
             "LEFT JOIN regions r ON sr.region_id = r.id " +
             "WHERE sr.create_time BETWEEN #{startDate} AND #{endDate} " +
             "AND (#{regionId} IS NULL OR sr.region_id = #{regionId}) " +
@@ -52,10 +52,10 @@ public interface SuccessfulServiceMapper {
                                               @Param("regionId") Integer regionId);
 
     @Select("SELECT r.province, r.city, COUNT(DISTINCT sr.id) as request_count, " +
-            "COUNT(DISTINCT ss.id) as success_count " +
+            "COUNT(DISTINCT CASE WHEN resp.status = 1 THEN resp.id END) as success_count " +
             "FROM service_requests sr " +
             "LEFT JOIN regions r ON sr.region_id = r.id " +
-            "LEFT JOIN successful_services ss ON sr.id = ss.request_id " +
+            "LEFT JOIN service_responses resp ON sr.id = resp.request_id " +
             "WHERE sr.create_time BETWEEN #{startDate} AND #{endDate} " +
             "GROUP BY r.province, r.city")
     List<Object> getStatsByRegion(@Param("startDate") String startDate, @Param("endDate") String endDate);

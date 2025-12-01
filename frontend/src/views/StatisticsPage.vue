@@ -5,7 +5,7 @@
       <el-col :span="12">
         <el-card class="stat-card">
           <div class="stat-content">
-            <div class="stat-title">累计发布数</div>
+            <div class="stat-title">累计发布服务需求数</div>
             <div class="stat-value">{{ totalRequests }}</div>
           </div>
         </el-card>
@@ -13,7 +13,7 @@
       <el-col :span="12">
         <el-card class="stat-card">
           <div class="stat-content">
-            <div class="stat-title">累计响应数</div>
+            <div class="stat-title">累计响应成功服务数</div>
             <div class="stat-value">{{ totalResponses }}</div>
           </div>
         </el-card>
