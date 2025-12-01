@@ -1,10 +1,25 @@
 <template>
   <div class="statistics">
-    <el-row>
-    <el-col :span="24">
-      <div class="grid-content ep-bg-purple-dark" />
-    </el-col>
-  </el-row>
+    <!-- 累计统计卡片 -->
+    <el-row :gutter="20" class="summary-cards">
+      <el-col :span="12">
+        <el-card class="stat-card">
+          <div class="stat-content">
+            <div class="stat-title">累计发布数</div>
+            <div class="stat-value">{{ totalRequests }}</div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card class="stat-card">
+          <div class="stat-content">
+            <div class="stat-title">累计响应数</div>
+            <div class="stat-value">{{ totalResponses }}</div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
     <el-card>
       <el-form :inline="true" :model="queryForm">
         <el-form-item label="起始年月">
@@ -59,6 +74,8 @@ const loading = ref(false)
 const regions = ref([])
 const chartRef = ref(null)
 let chartInstance = null
+const totalRequests = ref(0)
+const totalResponses = ref(0)
 
 const loadRegions = async () => {
   try {
@@ -120,6 +137,10 @@ const handleQuery = async () => {
         requestCount: item.request_count || item.REQUEST_COUNT || 0,
         successCount: item.success_count || item.SUCCESS_COUNT || 0
       }))
+      
+      // 计算累计发布数和累计响应数
+      totalRequests.value = statisticsData.value.reduce((sum, item) => sum + item.requestCount, 0)
+      totalResponses.value = statisticsData.value.reduce((sum, item) => sum + item.successCount, 0)
     } else {
       ElMessage.error(response.data.message)
     }
@@ -270,6 +291,39 @@ onMounted(() => {
 .statistics {
   padding: 24px;
   background-color: #f5f7fa;
+}
+
+.summary-cards {
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  border: 2px solid #e4e7ed;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.stat-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.stat-content {
+  text-align: center;
+  padding: 30px 20px;
+}
+
+.stat-title {
+  font-size: 18px;
+  color: #606266;
+  margin-bottom: 15px;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 36px;
+  color: #303133;
+  font-weight: bold;
 }
 
 h2 {
