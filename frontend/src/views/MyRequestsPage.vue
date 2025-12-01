@@ -23,6 +23,7 @@
           column-key="serviceType"
           :filters="serviceTypeFilters"
         />
+        
 
         <!-- 标题：带搜索 -->
         <el-table-column prop="title" label="标题" width="220">
@@ -38,6 +39,13 @@
           </template>
           <template #default="scope">
             {{ scope.row.title }}
+          </template>
+        </el-table-column>
+
+        <!-- 发布者 -->
+        <el-table-column prop="realName" label="发布者" width="120">
+          <template #default="scope">
+            {{ scope.row.realName || '-' }}
           </template>
         </el-table-column>
 
