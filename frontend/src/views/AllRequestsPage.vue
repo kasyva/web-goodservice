@@ -179,9 +179,7 @@
           style="margin-top: 20px;">图片</h3>
       <div v-if="selectedRequest?.imageFiles">
         <img
-            v-for="img in selectedRequest.imageFiles"
-            :key="img"
-            :src="img"
+            :src="selectedRequest.imageFiles"
             class="detail-img"
         />
       </div>
