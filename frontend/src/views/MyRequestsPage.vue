@@ -190,10 +190,15 @@
             :on-remove="handleVideoRemove"
             :file-list="videoFileList"
             list-type="text"
-            accept="video/*"
+            accept="video/mp4,video/webm,video/ogg"
             :limit="1"
           >
             <el-button type="primary">点击上传视频</el-button>
+            <template #tip>
+              <div class="el-upload__tip">
+                支持MP4、WebM、Ogg格式，大小不超过10MB
+              </div>
+            </template>
           </el-upload>
           <!-- <div v-if="videoFileList.length > 0" style="margin-top: 10px;">
             <video :src="videoFileList[0].url" controls width="200"></video>
@@ -256,7 +261,15 @@
             :src="selectedRequest.videoFiles"
             controls
             class="detail-video"
-        ></video>
+            preload="metadata"
+            @error="handleVideoError"
+            @loadedmetadata="handleVideoLoaded"
+        >
+          您的浏览器不支持视频播放
+        </video>
+        <div style="margin-top: 10px; font-size: 12px; color: #999;">
+          视频大小: {{ (selectedRequest.videoFiles.length / 1024).toFixed(2) }} KB
+        </div>
       </div>
 
       <template #footer>
@@ -476,6 +489,16 @@ const pagedTableData = computed(() => {
 const handleRowClick = (row) => {
   selectedRequest.value = row;
   showDetailDialog.value = true;
+  
+  // 调试视频数据
+  if (row.videoFiles) {
+    console.log('视频数据:', {
+      hasVideo: !!row.videoFiles,
+      videoLength: row.videoFiles.length,
+      videoPreview: row.videoFiles.substring(0, 100),
+      startsWithData: row.videoFiles.startsWith('data:')
+    })
+  }
 };
 
 // 需求状态展示：已发布 / 待确认 / 已确认
@@ -555,7 +578,33 @@ const handleImageRemove = (file, fileList) => {
 const handleVideoChange = async (file, fileList) => {
   videoFileList.value = fileList
   if (file.raw) {
+    // 检查文件格式
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg']
+    if (!allowedTypes.includes(file.raw.type)) {
+      ElMessage.error(`不支持的视频格式: ${file.raw.type}。请使用MP4、WebM或Ogg格式`)
+      videoFileList.value = []
+      form.videoFiles = null
+      return
+    }
+    
+    // 检查文件大小（限制为10MB）
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (file.raw.size > maxSize) {
+      ElMessage.error('视频文件大小不能超过10MB')
+      videoFileList.value = []
+      form.videoFiles = null
+      return
+    }
+    
     form.videoFiles = await getBase64(file.raw)
+    console.log('视频文件信息:', {
+      name: file.raw.name,
+      type: file.raw.type,
+      size: file.raw.size,
+      base64Length: form.videoFiles.length,
+      base64Preview: form.videoFiles.substring(0, 100)
+    })
+    ElMessage.success('视频上传成功')
   } else {
     form.videoFiles = null
   }
@@ -564,6 +613,19 @@ const handleVideoChange = async (file, fileList) => {
 const handleVideoRemove = (file, fileList) => {
   videoFileList.value = fileList
   form.videoFiles = null
+}
+
+const handleVideoError = (event) => {
+  console.error('视频加载错误:', event)
+  ElMessage.error('视频加载失败，请检查视频格式或大小')
+}
+
+const handleVideoLoaded = (event) => {
+  console.log('视频加载成功:', {
+    duration: event.target.duration,
+    videoWidth: event.target.videoWidth,
+    videoHeight: event.target.videoHeight
+  })
 }
 
 const loadRequests = async () => {

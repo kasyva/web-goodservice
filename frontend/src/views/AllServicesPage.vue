@@ -192,7 +192,10 @@
             :src="selectedResponse.videoFiles"
             controls
             class="detail-video"
-        ></video>
+            preload="metadata"
+        >
+          您的浏览器不支持视频播放
+        </video>
       </div>
 
       <template #footer>

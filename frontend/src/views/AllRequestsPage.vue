@@ -190,12 +190,13 @@
       <h3 v-if="selectedRequest?.videoFiles" style="margin-top: 20px;">视频</h3>
       <div v-if="selectedRequest?.videoFiles">
         <video
-            v-for="video in selectedRequest.videoFiles"
-            :key="video"
-            :src="video"
+            :src="selectedRequest.videoFiles"
             controls
             class="detail-video"
-        ></video>
+            preload="metadata"
+        >
+          您的浏览器不支持视频播放
+        </video>
       </div>
     </el-dialog>
   </div>

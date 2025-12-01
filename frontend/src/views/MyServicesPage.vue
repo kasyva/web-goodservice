@@ -274,10 +274,15 @@
                 :on-remove="handleVideoRemove"
                 :file-list="videoFileList"
                 list-type="text"
-                accept="video/*"
+                accept="video/mp4,video/webm,video/ogg"
                 :limit="1"
             >
               <el-button type="primary">点击上传视频</el-button>
+              <template #tip>
+                <div class="el-upload__tip">
+                  支持MP4、WebM、Ogg格式，大小不超过10MB
+                </div>
+              </template>
             </el-upload>
           </el-form-item>
 
@@ -368,12 +373,13 @@
       <h3 v-if="selectedRequest?.videoFiles" style="margin-top: 20px;">视频</h3>
       <div v-if="selectedRequest?.videoFiles">
         <video
-            v-for="video in selectedRequest.videoFiles"
-            :key="video"
-            :src="video"
+            :src="selectedRequest.videoFiles"
             controls
             class="detail-video"
-        ></video>
+            preload="metadata"
+        >
+          您的浏览器不支持视频播放
+        </video>
       </div>
 
       <template #footer>
@@ -781,7 +787,26 @@ const handleImageRemove = (file, fileList) => {
 const handleVideoChange = async (file, fileList) => {
   videoFileList.value = fileList
   if (file.raw) {
+    // 检查文件格式
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg']
+    if (!allowedTypes.includes(file.raw.type)) {
+      ElMessage.error(`不支持的视频格式: ${file.raw.type}。请使用MP4、WebM或Ogg格式`)
+      videoFileList.value = []
+      form.videoFiles = null
+      return
+    }
+    
+    // 检查文件大小（限制为10MB）
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (file.raw.size > maxSize) {
+      ElMessage.error('视频文件大小不能超过10MB')
+      videoFileList.value = []
+      form.videoFiles = null
+      return
+    }
+    
     form.videoFiles = await getBase64(file.raw)
+    ElMessage.success('视频上传成功')
   } else {
     form.videoFiles = null
   }
