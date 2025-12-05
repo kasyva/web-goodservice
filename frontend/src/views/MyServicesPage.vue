@@ -97,7 +97,13 @@
                 width="100"
                 column-key="currentStatus"
                 :filters="statusFilters"
-            />
+            >
+              <template #default="scope">
+                <el-tag :type="getStatusType(scope.row.currentStatus)">
+                  {{ scope.row.currentStatus }}
+                </el-tag>
+              </template>
+            </el-table-column>
 
 
             <!-- 操作：保留“我服务”，并阻止冒泡 -->
@@ -206,7 +212,9 @@
                   :filters="myStatusFilters"
               >
                 <template #default="scope">
-                  {{ myStatusText(scope.row.status) }}
+                  <el-tag :type="getMyStatusType(scope.row.status)">
+                    {{ myStatusText(scope.row.status) }}
+                  </el-tag>
                 </template>
               </el-table-column>
 
@@ -513,6 +521,29 @@ const myStatusText = (status) => {
     3: '已取消'
   }
   return map[status] ?? '未知'
+}
+
+// 需求状态类型映射（需求列表）
+const getStatusType = (statusText) => {
+  if (statusText === '已同意' || statusText === '已接受') {
+    return 'success'
+  }
+  if (statusText === '待确认' || statusText === '待服务') {
+    return 'warning'
+  }
+  // 已发布 或其他
+  return 'success'
+}
+
+// 服务状态类型映射（我的服务）
+const getMyStatusType = (status) => {
+  const typeMap = {
+    0: 'warning',  // 待接受
+    1: 'success',  // 已同意
+    2: 'danger',   // 已拒绝
+    3: 'info'      // 已取消
+  }
+  return typeMap[status] || 'info'
 }
 
 // 需求列表变量
