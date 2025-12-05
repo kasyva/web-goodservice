@@ -1,5 +1,6 @@
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/BackendApplication.java
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/config/CorsConfig.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/config/JacksonConfig.java
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/controller/AuthController.java
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/controller/RegionController.java
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/controller/ServiceRequestController.java

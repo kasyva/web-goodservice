@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS service_requests
     service_type  VARCHAR(100) NOT NULL,
     title         VARCHAR(200) NOT NULL,
     description   TEXT,
+    required_time TIMESTAMP,
     image_files   TEXT,
     video_files   TEXT,
     status        INT DEFAULT 0,

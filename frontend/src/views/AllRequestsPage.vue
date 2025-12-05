@@ -92,6 +92,18 @@
             :formatter="formatDate"
         />
 
+        <!-- 需求时间 -->
+        <el-table-column
+            prop="requiredTime"
+            label="需求时间"
+            width="140"
+            sortable
+        >
+          <template #default="scope">
+            {{ scope.row.requiredTime ? formatTimeShort(scope.row.requiredTime) : '未设置' }}
+          </template>
+        </el-table-column>
+
         <!-- 状态列 -->
         <el-table-column
             prop="currentStatus"
@@ -161,6 +173,9 @@
         </el-descriptions-item>
         <el-descriptions-item label="更新时间">
           {{ formatTime(selectedRequest.updateTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="需求时间">
+          {{ formatTime(selectedRequest.requiredTime) || '未设置' }}
         </el-descriptions-item>
         <el-descriptions-item label="状态 ">
           {{ selectedRequest.currentStatus }}
@@ -404,6 +419,15 @@ const formatTime = (value) => {
   if (!value) return "";
   const str = String(value).replace("T", " ");
   return str.split(".")[0];
+};
+
+// 简短时间格式化：yyyy-MM-dd HH:mm（用于表格显示）
+const formatTimeShort = (value) => {
+  if (!value) return "";
+  const str = String(value).replace("T", " ");
+  const fullTime = str.split(".")[0];
+  // 去掉秒数，只保留到分钟
+  return fullTime.substring(0, 16);
 };
 
 

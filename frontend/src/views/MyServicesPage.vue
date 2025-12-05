@@ -90,6 +90,18 @@
                 :formatter="formatDate"
             />
 
+            <!-- 需求时间 -->
+            <el-table-column
+                prop="requiredTime"
+                label="需求时间"
+                width="140"
+                sortable
+            >
+              <template #default="scope">
+                {{ scope.row.requiredTime ? formatTimeShort(scope.row.requiredTime) : '未设置' }}
+              </template>
+            </el-table-column>
+
             <!-- 状态列 -->
             <el-table-column
                 prop="currentStatus"
@@ -202,6 +214,17 @@
                   sortable
                   :formatter="formatDate"
               />
+              <!-- 需求时间 -->
+            <el-table-column
+                prop="requiredTime"
+                label="需求时间"
+                width="140"
+                sortable
+            >
+              <template #default="scope">
+                {{ scope.row.requiredTime ? formatTimeShort(scope.row.requiredTime) : '未设置' }}
+              </template>
+            </el-table-column>
 
               <!-- 状态 -->
               <el-table-column
@@ -354,6 +377,9 @@
         <el-descriptions-item label="更新时间">
           {{ formatTime(selectedRequest.updateTime) }}
         </el-descriptions-item>
+        <el-descriptions-item label="需求时间">
+          {{ formatTime(selectedRequest.requiredTime) || '未设置' }}
+        </el-descriptions-item>
         <el-descriptions-item label="需求状态">
           {{ selectedRequest.currentStatus }}
         </el-descriptions-item>
@@ -414,7 +440,7 @@
 </template>
 
 <script setup>
-import {reactive, ref, computed, onMounted} from "vue";
+import {reactive, ref, computed, onMounted, watch} from "vue";
 import axios from "../axios";
 import {ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox} from "element-plus";
 import ColumnSearch from "@/components/ColumnSearch.vue";
@@ -595,11 +621,52 @@ const filterTableData = computed(() => {
     list = list.filter(r => selectedStatus.value.includes(r.currentStatus));
   }
 
+  // 按需求时间排序：今天和未来的优先，已过期的放最后
+  list.sort((a, b) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    // 获取需求时间，如果没有则使用一个很远的过去时间
+    const timeA = a.requiredTime ? new Date(a.requiredTime) : new Date(0);
+    const timeB = b.requiredTime ? new Date(b.requiredTime) : new Date(0);
+    
+    // 判断是否过期（需求时间在今天之前）
+    const isExpiredA = timeA < today;
+    const isExpiredB = timeB < today;
+    
+    // 如果一个过期一个未过期，未过期的排前面
+    if (isExpiredA && !isExpiredB) return 1;
+    if (!isExpiredA && isExpiredB) return -1;
+    
+    // 如果都未过期，按时间升序（最近的在前）
+    if (!isExpiredA && !isExpiredB) {
+      return timeA.getTime() - timeB.getTime();
+    }
+    
+    // 如果都过期，按时间降序（最近过期的在前）
+    return timeB.getTime() - timeA.getTime();
+  });
+
   return list;
 });
 // 筛选后的表格数据：我的服务
 const filterMyTableData = computed(() => {
   let list = responses.value;
+
+  // 为每个响应补充 requiredTime（如果后端没有返回的话）
+  list = list.map(response => {
+    // 如果响应中已经有 requiredTime，直接使用
+    if (response.requiredTime !== undefined) {
+      return response;
+    }
+    
+    // 否则，通过 requestId 从 requests 中查找
+    const matchedRequest = requests.value.find(req => req.id === response.requestId);
+    return {
+      ...response,
+      requiredTime: matchedRequest?.requiredTime || null
+    };
+  });
 
   // 标题搜索
   if (myTitleSearch.value) {
@@ -628,6 +695,32 @@ const filterMyTableData = computed(() => {
         selectedMyStatus.value.includes(item.status)
     );
   }
+
+  // 按需求时间排序：今天和未来的优先，已过期的放最后
+  list.sort((a, b) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    // 获取需求时间，如果没有则使用一个很远的过去时间
+    const timeA = a.requiredTime ? new Date(a.requiredTime) : new Date(0);
+    const timeB = b.requiredTime ? new Date(b.requiredTime) : new Date(0);
+    
+    // 判断是否过期（需求时间在今天之前）
+    const isExpiredA = timeA < today;
+    const isExpiredB = timeB < today;
+    
+    // 如果一个过期一个未过期，未过期的排前面
+    if (isExpiredA && !isExpiredB) return 1;
+    if (!isExpiredA && isExpiredB) return -1;
+    
+    // 如果都未过期，按时间升序（最近的在前）
+    if (!isExpiredA && !isExpiredB) {
+      return timeA.getTime() - timeB.getTime();
+    }
+    
+    // 如果都过期，按时间降序（最近过期的在前）
+    return timeB.getTime() - timeA.getTime();
+  });
 
   return list;
 });
@@ -716,6 +809,15 @@ const formatTime = (value) => {
   if (!value) return "";
   const str = String(value).replace("T", " ");
   return str.split(".")[0];
+};
+
+// 简短时间格式化：yyyy-MM-dd HH:mm（用于表格显示）
+const formatTimeShort = (value) => {
+  if (!value) return "";
+  const str = String(value).replace("T", " ");
+  const fullTime = str.split(".")[0];
+  // 去掉秒数，只保留到分钟
+  return fullTime.substring(0, 16);
 };
 
 
@@ -894,6 +996,21 @@ const handleSubmitResponse = async () => {
   }
 };
 
+
+// 监听标签页切换
+watch(activeTab, (newTab) => {
+  if (newTab === 'my-responses') {
+    // 切换到"我的服务"标签页时，重新加载数据
+    loadResponses();
+    loadRequests(); // 也重新加载需求数据，确保需求时间是最新的
+    loadAcceptedServices();
+  }
+  else if (newTab === 'all-responses') {
+    loadResponses();
+    loadRequests();
+    loadAcceptedServices();
+  }
+});
 
 onMounted(() => {
   loadRequests();

@@ -4795,3 +4795,15 @@ SELECT FORMATDATETIME(sr.create_time, 'yyyy-MM') AS month, COALESCE(r.region_nam
 2025-11-25 16:39:44.721900+08:00 jdbc[4]: exception
 org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "SELECT FORMATDATETIME(sr.create_time, 'yyyy-MM') AS [*]month, COALESCE(r.region_name, '全部') AS region_name, sr.service_type AS service_type, COUNT(DISTINCT sr.id) AS request_count, COUNT(DISTINCT ss.id) AS success_count FROM service_requests sr LEFT JOIN successful_services ss ON sr.id = ss.request_id LEFT JOIN regions r ON sr.region_id = r.id WHERE sr.create_time BETWEEN ? AND ? AND (? IS NULL OR sr.region_id = ?) GROUP BY FORMATDATETIME(sr.create_time, 'yyyy-MM'), r.region_name, sr.service_type ORDER BY month"; expected "identifier"; SQL statement:
 SELECT FORMATDATETIME(sr.create_time, 'yyyy-MM') AS month, COALESCE(r.region_name, '全部') AS region_name, sr.service_type AS service_type, COUNT(DISTINCT sr.id) AS request_count, COUNT(DISTINCT ss.id) AS success_count FROM service_requests sr LEFT JOIN successful_services ss ON sr.id = ss.request_id LEFT JOIN regions r ON sr.region_id = r.id WHERE sr.create_time BETWEEN ? AND ? AND (? IS NULL OR sr.region_id = ?) GROUP BY FORMATDATETIME(sr.create_time, 'yyyy-MM'), r.region_name, sr.service_type ORDER BY month [42001-232]
+2025-12-05 15:09:19.416743+08:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]SERVICE_REQUESTS"; expected "SAVEPOINT, SCRIPT, SHUTDOWN"; SQL statement:
+SERVICE_REQUESTS [42001-232]
+2025-12-05 15:09:24.427710+08:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]SERVICE_REQUESTS"; expected "SAVEPOINT, SCRIPT, SHUTDOWN"; SQL statement:
+SERVICE_REQUESTS [42001-232]
+2025-12-05 15:09:25.162471+08:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]SERVICE_REQUESTS"; expected "SAVEPOINT, SCRIPT, SHUTDOWN"; SQL statement:
+SERVICE_REQUESTS [42001-232]
+2025-12-05 15:09:25.775382+08:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]SERVICE_REQUESTS"; expected "SAVEPOINT, SCRIPT, SHUTDOWN"; SQL statement:
+SERVICE_REQUESTS [42001-232]

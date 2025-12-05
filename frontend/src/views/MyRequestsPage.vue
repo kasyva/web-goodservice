@@ -86,6 +86,18 @@
             sortable
             :formatter="formatDate"
         />
+
+        <!-- 需求时间 -->
+        <el-table-column
+            prop="requiredTime"
+            label="需求时间"
+            width="140"
+            sortable
+        >
+          <template #default="scope">
+            {{ scope.row.requiredTime ? formatDateTimeShort(scope.row.requiredTime) : '未设置' }}
+          </template>
+        </el-table-column>
         
         <!-- 状态：带筛选 -->
         <el-table-column 
@@ -168,6 +180,16 @@
         <el-form-item label="描述" prop="description">
           <el-input v-model="form.description" type="textarea" :rows="4"></el-input>
         </el-form-item>
+        <el-form-item label="需求时间" prop="requiredTime">
+          <el-date-picker
+            v-model="form.requiredTime"
+            type="datetime"
+            placeholder="请选择需求具体时间"
+            format="YYYY-MM-DD HH:mm"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            style="width: 100%"
+          />
+        </el-form-item>
         <el-form-item label="图片" prop="imageFiles">
           <el-upload
             class="upload-demo"
@@ -233,6 +255,9 @@
         </el-descriptions-item>
         <el-descriptions-item label="更新时间">
           {{ formatDateTime(selectedRequest.updateTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="需求时间">
+          {{ formatDateTime(selectedRequest.requiredTime) || '未设置' }}
         </el-descriptions-item>
         <el-descriptions-item label="状态">
           {{ getRequestStatus(selectedRequest).text }}
@@ -348,6 +373,7 @@ const form = reactive({
   regionId: '',
   title: '',
   description: '',
+  requiredTime: null,
   imageFiles: null,
   videoFiles: null
 })
@@ -356,7 +382,8 @@ const rules = reactive({
   serviceType: [{ required: true, message: '请选择服务类型', trigger: 'change' }],
   regionId: [{ required: true, message: '请选择地域', trigger: 'change' }],
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
-  description: [{ required: true, message: '请输入描述', trigger: 'blur' }]
+  description: [{ required: true, message: '请输入描述', trigger: 'blur' }],
+  requiredTime: [{ required: true, message: '请选择需求时间', trigger: 'change' }]
 })
 
 // 分页相关
@@ -394,6 +421,15 @@ const formatDateTime = (value) => {
   if (!value) return "";
   const str = String(value).replace("T", " ");
   return str.split(".")[0];
+};
+
+// 简短时间格式化：yyyy-MM-dd HH:mm（用于表格显示）
+const formatDateTimeShort = (value) => {
+  if (!value) return "";
+  const str = String(value).replace("T", " ");
+  const fullTime = str.split(".")[0];
+  // 去掉秒数，只保留到分钟
+  return fullTime.substring(0, 16);
 };
 
 const onFiltersChange = () => {
@@ -530,6 +566,7 @@ const resetForm = () => {
   form.regionId = ''
   form.title = ''
   form.description = ''
+  form.requiredTime = null
   form.imageFiles = null
   form.videoFiles = null
   imageFileList.value = []
@@ -680,6 +717,7 @@ const handleEdit = async (row) => {
       form.regionId = requestDetails.regionId
       form.title = requestDetails.title
       form.description = requestDetails.description
+      form.requiredTime = requestDetails.requiredTime
       imageFileList.value = requestDetails.imageFiles ? [{ name: 'image', url: requestDetails.imageFiles }] : []
       form.imageFiles = requestDetails.imageFiles
       videoFileList.value = requestDetails.videoFiles ? [{ name: 'video', url: requestDetails.videoFiles }] : []
@@ -768,6 +806,7 @@ const handleSubmit = async () => {
           serviceType: form.serviceType,
           title: form.title,
           description: form.description,
+          requiredTime: form.requiredTime,
           imageFiles: form.imageFiles,
           videoFiles: form.videoFiles
         }
@@ -787,6 +826,7 @@ const handleSubmit = async () => {
           form.regionId = ''
           form.title = ''
           form.description = ''
+          form.requiredTime = null
           form.imageFiles = null
           form.videoFiles = null
           imageFileList.value = []

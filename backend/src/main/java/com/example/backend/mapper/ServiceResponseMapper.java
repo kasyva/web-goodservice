@@ -7,7 +7,7 @@ import java.util.List;
 
 @Mapper
 public interface ServiceResponseMapper {
-    @Select("SELECT sr.id, sr.request_id, sr.user_id, sr.description, sr.image_files, sr.video_files, sr.status, sr.create_time, sr.update_time, u.real_name, u.phone, u.username, req.title " +
+    @Select("SELECT sr.id, sr.request_id, sr.user_id, sr.description, sr.image_files, sr.video_files, sr.status, sr.create_time, sr.update_time, u.real_name, u.phone, u.username, req.title, req.required_time " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
@@ -25,25 +25,26 @@ public interface ServiceResponseMapper {
             @Result(property = "realName", column = "real_name"),
             @Result(property = "phone", column = "phone"),
             @Result(property = "username", column = "username"),
-            @Result(property = "title", column = "title")
+            @Result(property = "title", column = "title"),
+            @Result(property = "requiredTime", column = "required_time")
     })
     ServiceResponse findByIdWithDetails(Integer id);
 
-    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title " +
+    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
             "ORDER BY sr.create_time DESC")
     List<ServiceResponse> findAll();
 
-    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title " +
+    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
             "WHERE sr.request_id = #{requestId}")
     List<ServiceResponse> findByRequestId(Integer requestId);
 
-    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title " +
+    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
@@ -51,7 +52,7 @@ public interface ServiceResponseMapper {
             "ORDER BY sr.create_time DESC")
     List<ServiceResponse> findByUserId(Integer userId);
 
-    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title " +
+    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +

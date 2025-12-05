@@ -9,6 +9,7 @@ public class ServiceRequest {
     private String serviceType;
     private String title;
     private String description;
+    private LocalDateTime requiredTime;
     private String imageFiles;
     private String videoFiles;
     private Integer status;
@@ -43,6 +44,9 @@ public class ServiceRequest {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public LocalDateTime getRequiredTime() { return requiredTime; }
+    public void setRequiredTime(LocalDateTime requiredTime) { this.requiredTime = requiredTime; }
 
     public String getImageFiles() { return imageFiles; }
     public void setImageFiles(String imageFiles) { this.imageFiles = imageFiles; }

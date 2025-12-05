@@ -18,6 +18,7 @@ public class ServiceResponse {
     private String phone;
     private String username;
     private String title;
+    private LocalDateTime requiredTime;  // 关联需求的需求时间
 
     public ServiceResponse() {}
 
@@ -59,6 +60,9 @@ public class ServiceResponse {
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
+
+    public LocalDateTime getRequiredTime() { return requiredTime; }
+    public void setRequiredTime(LocalDateTime requiredTime) { this.requiredTime = requiredTime; }
 }
 
 

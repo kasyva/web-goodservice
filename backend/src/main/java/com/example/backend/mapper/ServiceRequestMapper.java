@@ -19,6 +19,7 @@ public interface ServiceRequestMapper {
         @Result(column = "service_type", property = "serviceType"),
         @Result(column = "title", property = "title"),
         @Result(column = "description", property = "description"),
+        @Result(column = "required_time", property = "requiredTime"),
         @Result(column = "image_files", property = "imageFiles"),
         @Result(column = "video_files", property = "videoFiles"),
         @Result(column = "status", property = "status"),
@@ -68,13 +69,13 @@ public interface ServiceRequestMapper {
     @ResultMap("ServiceRequestResultMap")
     List<ServiceRequest> searchByKeyword(String keyword);
 
-    @Insert("INSERT INTO service_requests (user_id, region_id, service_type, title, description, image_files, video_files, status) " +
-            "VALUES (#{userId}, #{regionId}, #{serviceType}, #{title}, #{description}, #{imageFiles}, #{videoFiles}, #{status})")
+    @Insert("INSERT INTO service_requests (user_id, region_id, service_type, title, description, required_time, image_files, video_files, status) " +
+            "VALUES (#{userId}, #{regionId}, #{serviceType}, #{title}, #{description}, #{requiredTime}, #{imageFiles}, #{videoFiles}, #{status})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(ServiceRequest request);
 
     @Update("UPDATE service_requests SET region_id = #{regionId}, service_type = #{serviceType}, " +
-            "title = #{title}, description = #{description}, image_files = #{imageFiles}, " +
+            "title = #{title}, description = #{description}, required_time = #{requiredTime}, image_files = #{imageFiles}, " +
             "video_files = #{videoFiles}, update_time = CURRENT_TIMESTAMP " +
             "WHERE id = #{id} AND status = 0")
     int update(ServiceRequest request);
