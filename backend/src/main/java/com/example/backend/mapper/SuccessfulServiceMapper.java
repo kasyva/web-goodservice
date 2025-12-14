@@ -35,6 +35,9 @@ public interface SuccessfulServiceMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(SuccessfulService service);
 
+    @Select("SELECT COUNT(*) FROM successful_services WHERE request_id = #{requestId} AND response_id = #{responseId}")
+    int countByRequestAndResponse(@Param("requestId") Integer requestId, @Param("responseId") Integer responseId);
+
     @Select("SELECT FORMATDATETIME(sr.create_time, 'yyyy-MM') AS month_str, " +
             "COALESCE(r.region_name, '全部') AS region_name, " +
             "sr.service_type AS service_type, " +

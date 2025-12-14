@@ -69,12 +69,13 @@ CREATE TABLE IF NOT EXISTS service_responses
 -- 服务成功明细表
 CREATE TABLE IF NOT EXISTS successful_services
 (
-    id            INT PRIMARY KEY AUTO_INCREMENT,
-    request_id    INT NOT NULL,
-    request_user_id INT NOT NULL,
-    response_id   INT NOT NULL,
+    id               INT PRIMARY KEY AUTO_INCREMENT,
+    request_id       INT NOT NULL,
+    request_user_id  INT NOT NULL,
+    response_id      INT NOT NULL,
     response_user_id INT NOT NULL,
-    accept_date   DATE NOT NULL,
+    accept_date      DATE NOT NULL,
+    CONSTRAINT uq_success UNIQUE (request_id, response_id),
     FOREIGN KEY (request_id) REFERENCES service_requests(id),
     FOREIGN KEY (request_user_id) REFERENCES users(id),
     FOREIGN KEY (response_id) REFERENCES service_responses(id),

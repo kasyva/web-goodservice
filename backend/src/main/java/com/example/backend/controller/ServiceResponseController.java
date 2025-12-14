@@ -6,6 +6,9 @@ import com.example.backend.entity.Region;
 import com.example.backend.mapper.ServiceResponseMapper;
 import com.example.backend.mapper.ServiceRequestMapper;
 import com.example.backend.mapper.RegionMapper;
+import com.example.backend.mapper.SuccessfulServiceMapper;
+import com.example.backend.entity.SuccessfulService;
+import java.time.LocalDate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,15 +25,18 @@ public class ServiceResponseController {
     private final ServiceResponseMapper serviceResponseMapper;
     private final ServiceRequestMapper serviceRequestMapper;
     private final RegionMapper regionMapper;
+    private final SuccessfulServiceMapper successfulServiceMapper;
 
     public ServiceResponseController(
             ServiceResponseMapper serviceResponseMapper,
             ServiceRequestMapper serviceRequestMapper,
-            RegionMapper regionMapper
+            RegionMapper regionMapper,
+            SuccessfulServiceMapper successfulServiceMapper
     ) {
         this.serviceResponseMapper = serviceResponseMapper;
         this.serviceRequestMapper = serviceRequestMapper;
         this.regionMapper = regionMapper;
+        this.successfulServiceMapper = successfulServiceMapper;
     }
 
     @GetMapping
@@ -200,18 +206,43 @@ public class ServiceResponseController {
     @PutMapping("/{id}/status")
     public ResponseEntity<Map<String, Object>> updateResponseStatus(@PathVariable Integer id, @RequestBody Map<String, Integer> statusData) {
         Map<String, Object> result = new HashMap<>();
-        
+
         Integer status = statusData.get("status");
         int rows = serviceResponseMapper.updateStatus(id, status);
-        
+
         if (rows == 0) {
             result.put("success", false);
             result.put("message", "更新失败");
-        } else {
-            result.put("success", true);
-            result.put("message", "更新成功");
+            return ResponseEntity.ok(result);
         }
-        
+
+        // 当响应被同意（status == 1）时，写入成功明细表（去重）
+        if (status != null && status == 1) {
+            ServiceResponse sr = serviceResponseMapper.findByIdWithDetails(id);
+            if (sr != null) {
+                Integer requestId = sr.getRequestId();
+                Integer responseUserId = sr.getUserId();
+
+                ServiceRequest req = serviceRequestMapper.findByIdWithDetails(requestId);
+                if (req != null) {
+                    Integer requestUserId = req.getUserId();
+
+                    int exist = successfulServiceMapper.countByRequestAndResponse(requestId, id);
+                    if (exist == 0) {
+                        SuccessfulService ss = new SuccessfulService();
+                        ss.setRequestId(requestId);
+                        ss.setRequestUserId(requestUserId);
+                        ss.setResponseId(id);
+                        ss.setResponseUserId(responseUserId);
+                        ss.setAcceptDate(LocalDate.now());
+                        successfulServiceMapper.insert(ss);
+                    }
+                }
+            }
+        }
+
+        result.put("success", true);
+        result.put("message", "更新成功");
         return ResponseEntity.ok(result);
     }
 
