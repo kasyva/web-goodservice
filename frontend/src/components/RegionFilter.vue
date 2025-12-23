@@ -1,3 +1,4 @@
+<!-- 地域选择器组件 -->
 <template>
   <div class="region-filter">
     <span>{{ label }}</span>

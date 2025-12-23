@@ -6,7 +6,8 @@ import MyRequestsPage from '../views/MyRequestsPage.vue'
 import MyServicesPage from '../views/MyServicesPage.vue'
 import AllRequestsPage from '../views/AllRequestsPage.vue'
 import AllServicesPage from '../views/AllServicesPage.vue'
-import StatisticsPage from '../views/StatisticsPage.vue'
+import StatisticsSummaryPage from '../views/StatisticsSummaryPage.vue'
+import StatisticsDetailsPage from '../views/StatisticsDetailsPage.vue'
 
 const routes = [
     {path: '/', redirect: '/login'},
@@ -17,7 +18,8 @@ const routes = [
     {path: '/my-services', component: MyServicesPage},
     {path: '/all-requests', component: AllRequestsPage},
     {path: '/all-services', component: AllServicesPage},
-    {path: '/statistics', component: StatisticsPage}
+    {path: '/statistics-summary', component: StatisticsSummaryPage},
+    {path: '/statistics-details', component: StatisticsDetailsPage}
 ]
 
 const router = createRouter({
@@ -35,4 +37,3 @@ router.beforeEach((to, from, next) => {
 })
 
 export default router
-

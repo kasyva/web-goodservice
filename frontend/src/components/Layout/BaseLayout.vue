@@ -1,147 +1,127 @@
 <!--@/components/Layout/BaseLayout.vue-->
 <!-- BaseLayout.vue -->
 <template>
-  <div class="common-layout">
-    <el-container class="card-container">
-
-      <el-container style="flex: 1;">
-        <el-aside class="aside-bar" width="240px">
-          <div class="header-left">
-          <el-icon :size="32" color="#ed6351ff" class="hotel-icon">
-            <HomeFilled/>
-          </el-icon>
-          <span class="zhi-mang-xing-regular">好服务平台</span>
+  <el-container class="card-container">
+    <el-container style="flex: 1">
+      <!-- 侧边栏 -->
+      <el-aside class="aside-bar" width="220px">
+        <div class="header-menu">
+          <img src="/logoicon.png" style="width: 27px" />
+          <img src="/logo.png" alt="Logo" style="width: 80px" />
         </div>
-          <component :is="sidebarComponent" v-bind="sidebarProps"/>
-          <div class="header-right">
+
+        <div style="margin: 0 12px 0 12px">
+          <el-divider border-style="solid" style="margin: 0" />
+        </div>
+
+        <component :is="sidebarComponent" v-bind="sidebarProps" />
+        <div class="header-logout">
           <!-- 控制登出按钮是否显示 -->
           <el-button v-if="showLogoutButton" type="text" @click="logout">
-            <el-icon :size="25" color="#ed6351ff">
-              <Back/>
-            </el-icon>
-            <span class="logout-font">登出</span>
-          </el-button>
+              <el-icon :size="25" color="#fff">
+                <Back />
+              </el-icon>
+              <span class="logout-font">登出</span>
+            </el-button>
         </div>
-        </el-aside>
-        <el-main class="main-part">
-          <slot/>
-        </el-main>
-      </el-container>
+      </el-aside>
+
+      <!-- 主体 -->
+      <el-main class="main-part">
+        <slot />
+      </el-main>
     </el-container>
-  </div>
+  </el-container>
 </template>
 
 <script>
-import { useRouter } from 'vue-router'
-import { HomeFilled, Back } from '@element-plus/icons-vue'
+import { useRouter } from "vue-router";
+import { Back } from "@element-plus/icons-vue";
 import { ElMessageBox } from "element-plus";
 
 export default {
-  name: 'BaseLayout',
-  components: { Back, HomeFilled },
+  name: "BaseLayout",
+  components: { Back },
   props: {
     sidebarComponent: {
       type: [Object, Function, String],
-      required: true
+      required: true,
     },
     sidebarProps: {
       type: Object,
-      default: () => ({})
+      default: () => ({}),
     },
     showLogoutButton: {
       type: Boolean,
-      default: true // 默认显示登出按钮
-    }
+      default: true, // 默认显示登出按钮
+    },
   },
   setup() {
-    const router = useRouter()
+    const router = useRouter();
     const logout = () => {
-      ElMessageBox.confirm(
-        '确定要退出登录吗？',
-        '提示',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }
-      ).then(() => {
-        router.push('/login')
-      }).catch(() => {
-        // 取消无操作
+      ElMessageBox.confirm("确定要退出登录吗？", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning",
       })
-    }
+        .then(() => {
+          router.push("/login");
+        })
+        .catch(() => {
+          // 取消无操作
+        });
+    };
 
     return {
       logout,
-      HomeFilled,
-      Back
-    }
-  }
-}
+      Back,
+    };
+  },
+};
 </script>
 
 <style>
 .common-layout {
-  padding: 30px 30px 30px 30px;
+  padding: 30px;
   background: #fcbfbbff;
   height: 100vh;
   box-sizing: border-box; /* 避免 padding 导致溢出 */
 }
 
 .card-container {
-  height: calc(100% - 5px);
-  box-shadow: var(--el-box-shadow-dark);
+  height: 100vh;
   background: #ebebebff;
-  border-radius: 2px;
   overflow: auto;
 }
 
-.header-bar {
-  background: #ffffff;
+.header-menu {
+  margin: 20px 0 17px 25px;
   display: flex;
   align-items: center;
-  justify-content: space-between; /* 左右分布 */
-  margin-bottom: 5px;
-}
-
-.hotel-icon {
-  margin-left: 8px;
-  margin-right: 8px;
-}
-
-.header-left {
-  margin: 14px 0 10px 5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.header-right {
-  margin: 14px 0 10px 5px;
-  display: flex;
-  align-items: center;
+  justify-content: left;
   gap: 8px;
 }
 
-.zhi-mang-xing-regular {
-  font-family: "Zhi Mang Xing", cursive;
-  font-weight: 400;
-  font-style: normal;
-  font-size: 20px;
-  color: #ed6351ff;
+.header-logout {
+  margin: 14px 0 10px 5px;
+  display: flex;
+  align-content: center;
+  justify-content: right;
+  gap: 8px;
 }
 
 .logout-font {
   font-size: 17px;
-  color: #ed6351ff;
+  color: #fff6f8;
   margin-right: 10px;
 }
 
 .aside-bar {
-  background: #ffffff;
-  margin-right: 5px;
+  background: #a8636f;
 }
 
 .main-part {
+  background: #fff6f8;
   --el-main-padding: 0 !important;
   padding: 0 !important;
   flex: 1;

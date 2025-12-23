@@ -170,9 +170,14 @@
           </el-select>
         </el-form-item>
         <el-form-item label="地域" prop="regionId">
-          <el-select v-model="form.regionId" placeholder="请选择地域">
-            <el-option v-for="region in regions" :key="region.id" :label="region.regionName" :value="region.id"></el-option>
-          </el-select>
+          <el-cascader
+            v-model="form.regionCascader"
+            :options="formRegionOptions"
+            clearable
+            placeholder="请选择省/市/区"
+            style="width: 100%"
+            @change="handleRegionCascaderChange"
+          />
         </el-form-item>
         <el-form-item label="标题" prop="title">
           <el-input v-model="form.title"></el-input>
@@ -371,6 +376,7 @@ const selectedRequest = ref(null)
 const form = reactive({
   serviceType: '',
   regionId: '',
+  regionCascader: [], // 级联选择器的值 [省, 市, 区]
   title: '',
   description: '',
   requiredTime: null,
@@ -443,7 +449,7 @@ const handleFilterChange = (filters) => {
   currentPage.value = 1;
 };
 
-// 动态生成级联选项
+// 动态生成级联选项（用于表格筛选）
 const regionOptions = computed(() => {
   const provMap = {};
   requests.value.forEach((r) => {
@@ -462,6 +468,42 @@ const regionOptions = computed(() => {
         value: reg,
         label: reg
       }));
+      cityArr.push({
+        value: c,
+        label: c,
+        children: regionArr
+      });
+    }
+    opts.push({
+      value: p,
+      label: p,
+      children: cityArr
+    });
+  }
+  return opts;
+});
+
+// 动态生成级联选项（用于表单对话框）
+const formRegionOptions = computed(() => {
+  const provMap = {};
+  
+  // 从regions数据构建级联结构
+  regions.value.forEach((r) => {
+    if (!r.province) return;
+    if (!provMap[r.province]) provMap[r.province] = {};
+    const city = r.city || "";
+    if (!provMap[r.province][city]) provMap[r.province][city] = [];
+    provMap[r.province][city].push({
+      value: r.id,
+      label: r.regionName,
+      regionId: r.id
+    });
+  });
+
+  const opts = [];
+  for (const [p, cityObj] of Object.entries(provMap)) {
+    const cityArr = [];
+    for (const [c, regionArr] of Object.entries(cityObj)) {
       cityArr.push({
         value: c,
         label: c,
@@ -560,10 +602,20 @@ const getBase64 = (file) => {
   })
 }
 
+const handleRegionCascaderChange = (value) => {
+  // value 是 [省, 市, 区域ID]
+  if (value && value.length === 3) {
+    form.regionId = value[2] // 最后一级是区域ID
+  } else {
+    form.regionId = ''
+  }
+}
+
 const resetForm = () => {
   editingId.value = null
   form.serviceType = ''
   form.regionId = ''
+  form.regionCascader = []
   form.title = ''
   form.description = ''
   form.requiredTime = null
@@ -715,6 +767,15 @@ const handleEdit = async (row) => {
       const requestDetails = response.data.data
       form.serviceType = requestDetails.serviceType
       form.regionId = requestDetails.regionId
+      
+      // 根据regionId找到对应的省市区，设置级联选择器的值
+      const region = regions.value.find(r => r.id === requestDetails.regionId)
+      if (region) {
+        form.regionCascader = [region.province, region.city, region.id]
+      } else {
+        form.regionCascader = []
+      }
+      
       form.title = requestDetails.title
       form.description = requestDetails.description
       form.requiredTime = requestDetails.requiredTime
@@ -824,6 +885,7 @@ const handleSubmit = async () => {
           editingId.value = null
           form.serviceType = ''
           form.regionId = ''
+          form.regionCascader = []
           form.title = ''
           form.description = ''
           form.requiredTime = null

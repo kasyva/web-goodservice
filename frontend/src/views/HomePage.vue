@@ -1,7 +1,7 @@
 <template>
   <BaseLayout :sidebarComponent="SidebarHome" :sidebarProps="sidebarProps">
     <!-- 根据左侧菜单切换不同页面 -->
-    <component :is="currentView" class="content-view"/>
+    <component :is="currentView" :key="activeTab" class="content-view"/>
   </BaseLayout>
 </template>
 
@@ -17,7 +17,8 @@ import MyServicesPage from "@/views/MyServicesPage.vue";
 import AllRequestsPage from "@/views/AllRequestsPage.vue";
 import AllServicesPage from "@/views/AllServicesPage.vue";
 import AllUsersPage from "@/views/AllUsersPage.vue";
-import StatisticsPage from "@/views/StatisticsPage.vue";
+import StatisticsSummaryPage from "@/views/StatisticsSummaryPage.vue";
+import StatisticsDetailsPage from "@/views/StatisticsDetailsPage.vue";
 import ProfilePage from "@/views/ProfilePage.vue";
 
 // 登录用户类型信息
@@ -48,8 +49,10 @@ const currentView = computed(() => {
       return MyRequestsPage;
     case "my-services":
       return MyServicesPage;
-    case "statistics":
-      return StatisticsPage;
+    case "statistics-summary":
+      return StatisticsSummaryPage;
+    case "statistics-details":
+      return StatisticsDetailsPage;
     case "profile":
       return ProfilePage;
     case "all-users":

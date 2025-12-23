@@ -16,7 +16,6 @@ CREATE TABLE IF NOT EXISTS users
 CREATE TABLE IF NOT EXISTS regions
 (
     id            INT PRIMARY KEY AUTO_INCREMENT,
-    region_code   VARCHAR(20) UNIQUE NOT NULL,
     region_name   VARCHAR(100) NOT NULL,
     city          VARCHAR(100),
     province      VARCHAR(100) NOT NULL

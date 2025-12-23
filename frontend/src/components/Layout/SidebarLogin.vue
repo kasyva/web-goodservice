@@ -1,78 +1,73 @@
+
 <!--@/components/Layout/SidebarLogin.vue-->
-<template>
+  <template>
   <el-menu
     :default-active="activeIndex"
     class="custom-menu"
-    background-color="#ffffff"
-    text-color="#666"
-    active-text-color="#fff"
+    background-color="#a8636f"
+    text-color="#fff"
+    active-text-color="#ffe3de"
     :router="false"
     @select="handleSelect"
   >
+    <!-- 用户登录（默认） -->
     <el-menu-item index="1">
       <el-icon><User /></el-icon>
-      <span class="menu-text">用户登录</span>
+      用户登录
     </el-menu-item>
+
+    <!-- 系统登录 -->
     <el-menu-item index="2">
       <el-icon><Setting /></el-icon>
-      <span class="menu-text">系统登录</span>
+      系统登录
     </el-menu-item>
+
   </el-menu>
 </template>
 
 <script>
-import { User, Setting } from '@element-plus/icons-vue'
+import { User, Setting } from "@element-plus/icons-vue";
 
 export default {
-  name: 'SidebarFrontDesk',
+  name: "SidebarFrontDesk",
   components: {
     User,
-    Setting
+    Setting,
   },
   props: {
     activeIndex: {
       type: String,
-      default: '1'
-    }
+      default: "1",
+    },
   },
-  emits: ['select'],
+  emits: ["select"],
   methods: {
     handleSelect(index) {
-      this.$emit('select', index)
-    }
-  }
-}
+      this.$emit("select", index);
+    },
+  },
+};
 </script>
 
 
 <style scoped>
 .custom-menu {
-  border-radius: 10px; /* 整体圆角 */
-  overflow: hidden; /* 内部跟随圆角裁切 */
+  overflow: hidden;
   border: none;
-  padding: 10px;
 }
 
-/* 菜单项居中排布图标+文字 */
+/* 菜单项样式 */
 .el-menu-item {
   display: flex;
   align-items: center;
-  gap: 10px; /* 图标与文字间距 */
+  gap: 7px;
   font-size: 14px;
-  padding: 12px 20px;
   transition: 0.3s;
-  border-radius: 30px;
-  color: #666;
 }
 
-/* 鼠标悬停状态 */
-.el-menu-item:hover {
-  background-color: #f5f5f5;
-}
 
-/* 激活项（选中）样式 */
+/* 选中项 */
 .el-menu-item.is-active {
-  background-color: #f77d61;
-  color: #fff !important;
+  background-color: #9e5a66 !important; /* 选中时的背景颜色 */
 }
 </style>

@@ -47,6 +47,7 @@ body {
 
 #app {
   min-height: 100vh;
+  border-radius: 0 !important;
 }
 
 .el-header {
