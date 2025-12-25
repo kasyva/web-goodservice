@@ -132,33 +132,23 @@ const handleSave = async () => {
     }
   }
 
-  // 构建确认信息
-  let confirmMessage = '确认要保存以下修改吗？\n'
-  const changes = []
-  
-  if (user.phone !== originalUser.phone) {
-    changes.push(`手机号: ${originalUser.phone || '(空)'} → ${user.phone || '(空)'}`)
-  }
-  if (user.userProfile !== originalUser.userProfile) {
-    changes.push(`个人简介: 已修改`)
-  }
-  if (passwordForm.newPassword) {
-    changes.push('密码: 将被修改')
-  }
+  // 检查是否有修改
+  const hasChanges = user.phone !== originalUser.phone || 
+                     user.userProfile !== originalUser.userProfile || 
+                     passwordForm.newPassword
 
-  if (changes.length === 0) {
+  if (!hasChanges) {
     ElMessage.info('没有需要保存的修改')
     return
   }
 
-  confirmMessage += changes.join('\n')
-
   // 弹窗确认
   try {
-    await ElMessageBox.confirm(confirmMessage, '确认修改', {
+    await ElMessageBox.confirm('是否确认修改？', '确认修改', {
       confirmButtonText: '确认',
       cancelButtonText: '取消',
-      type: 'warning'
+      type: 'warning',
+      center: true
     })
   } catch {
     return
