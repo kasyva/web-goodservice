@@ -1,5 +1,8 @@
 package com.example.backend.entity;
 
+/**
+ * 服务类型实体
+ */
 public class ServiceType {
     private Integer id;
     private String typeCode;
@@ -20,5 +23,3 @@ public class ServiceType {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 }
-
-

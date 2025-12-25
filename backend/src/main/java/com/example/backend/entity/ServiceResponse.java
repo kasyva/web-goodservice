@@ -2,6 +2,9 @@ package com.example.backend.entity;
 
 import java.time.LocalDateTime;
 
+/**
+ * 服务响应实体
+ */
 public class ServiceResponse {
     private Integer id;
     private Integer requestId;
@@ -13,12 +16,18 @@ public class ServiceResponse {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 
-    // 关联信息
+    // ========== 对象关联 ==========
+    // 响应对应的需求
+    private ServiceRequest request;
+    // 提交响应的用户
+    private User user;
+
+    // ========== 兼容旧代码的平铺字段 ==========
     private String realName;
     private String phone;
     private String username;
     private String title;
-    private LocalDateTime requiredTime;  // 关联需求的需求时间
+    private LocalDateTime requiredTime;
 
     public ServiceResponse() {}
 
@@ -49,6 +58,14 @@ public class ServiceResponse {
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
 
+    // 对象关联 getter/setter
+    public ServiceRequest getRequest() { return request; }
+    public void setRequest(ServiceRequest request) { this.request = request; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+
+    // 兼容字段 getter/setter
     public String getRealName() { return realName; }
     public void setRealName(String realName) { this.realName = realName; }
 
@@ -64,5 +81,3 @@ public class ServiceResponse {
     public LocalDateTime getRequiredTime() { return requiredTime; }
     public void setRequiredTime(LocalDateTime requiredTime) { this.requiredTime = requiredTime; }
 }
-
-

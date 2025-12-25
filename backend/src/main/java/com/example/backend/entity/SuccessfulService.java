@@ -2,6 +2,9 @@ package com.example.backend.entity;
 
 import java.time.LocalDate;
 
+/**
+ * 成功服务记录实体
+ */
 public class SuccessfulService {
     private Integer id;
     private Integer requestId;
@@ -10,7 +13,17 @@ public class SuccessfulService {
     private Integer responseUserId;
     private LocalDate acceptDate;
 
-    // 关联信息
+    // ========== 对象关联 ==========
+    // 关联的服务需求
+    private ServiceRequest request;
+    // 需求发布者
+    private User requestUser;
+    // 关联的服务响应
+    private ServiceResponse response;
+    // 响应提交者
+    private User responseUser;
+
+    // ========== 兼容旧代码的平铺字段 ==========
     private String requestTitle;
     private String requestRealName;
     private String requestPhone;
@@ -40,6 +53,20 @@ public class SuccessfulService {
     public LocalDate getAcceptDate() { return acceptDate; }
     public void setAcceptDate(LocalDate acceptDate) { this.acceptDate = acceptDate; }
 
+    // 对象关联 getter/setter
+    public ServiceRequest getRequest() { return request; }
+    public void setRequest(ServiceRequest request) { this.request = request; }
+
+    public User getRequestUser() { return requestUser; }
+    public void setRequestUser(User requestUser) { this.requestUser = requestUser; }
+
+    public ServiceResponse getResponse() { return response; }
+    public void setResponse(ServiceResponse response) { this.response = response; }
+
+    public User getResponseUser() { return responseUser; }
+    public void setResponseUser(User responseUser) { this.responseUser = responseUser; }
+
+    // 兼容字段 getter/setter
     public String getRequestTitle() { return requestTitle; }
     public void setRequestTitle(String requestTitle) { this.requestTitle = requestTitle; }
 
@@ -64,5 +91,3 @@ public class SuccessfulService {
     public String getProvince() { return province; }
     public void setProvince(String province) { this.province = province; }
 }
-
-

@@ -1,0 +1,89 @@
+@startuml 好服务平台类图
+
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor Black
+}
+
+' ========== 实体类 ==========
+
+class User {
+    - id: Integer
+    - username: String
+    - password: String
+    - userType: String
+    - realName: String
+    - phone: String
+    - userProfile: String
+    - createTime: LocalDateTime
+    - updateTime: LocalDateTime
+}
+
+class Region {
+    - id: Integer
+    - regionCode: String
+    - regionName: String
+    - city: String
+    - province: String
+}
+
+class ServiceType {
+    - id: Integer
+    - typeCode: String
+    - typeName: String
+    - description: String
+}
+
+class ServiceRequest {
+    - id: Integer
+    - userId: Integer
+    - regionId: Integer
+    - serviceType: String
+    - title: String
+    - description: String
+    - requiredTime: LocalDateTime
+    - imageFiles: String
+    - videoFiles: String
+    - status: Integer
+    - createTime: LocalDateTime
+    - updateTime: LocalDateTime
+}
+
+class ServiceResponse {
+    - id: Integer
+    - requestId: Integer
+    - userId: Integer
+    - description: String
+    - imageFiles: String
+    - videoFiles: String
+    - status: Integer
+    - createTime: LocalDateTime
+    - updateTime: LocalDateTime
+}
+
+class SuccessfulService {
+    - id: Integer
+    - requestId: Integer
+    - requestUserId: Integer
+    - responseId: Integer
+    - responseUserId: Integer
+    - acceptDate: LocalDate
+}
+
+' ========== 关联关系 ==========
+
+User "1" --> "*" ServiceRequest : 发布需求
+User "1" --> "*" ServiceResponse : 提交响应
+
+Region "1" --> "*" ServiceRequest : 所属地区
+
+ServiceRequest "1" --> "*" ServiceResponse : 收到响应
+
+SuccessfulService "*" --> "1" ServiceRequest : 关联需求
+SuccessfulService "*" --> "1" ServiceResponse : 关联响应
+SuccessfulService "*" --> "1" User : 需求方
+SuccessfulService "*" --> "1" User : 响应方
+
+@enduml

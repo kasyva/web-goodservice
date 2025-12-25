@@ -1,7 +1,11 @@
 package com.example.backend.entity;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
+/**
+ * 服务需求实体
+ */
 public class ServiceRequest {
     private Integer id;
     private Integer userId;
@@ -16,9 +20,18 @@ public class ServiceRequest {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 
-    private String currentStatus; // 当前状态（是否被响应）
+    // 计算字段：当前状态描述
+    private String currentStatus;
 
-    // 关联信息
+    // ========== 对象关联 ==========
+    // 发布需求的用户
+    private User user;
+    // 需求所属地区
+    private Region region;
+    // 该需求收到的响应列表
+    private List<ServiceResponse> responses;
+
+    // ========== 兼容旧代码的平铺字段（从关联对象获取） ==========
     private String regionName;
     private String city;
     private String province;
@@ -63,6 +76,20 @@ public class ServiceRequest {
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
 
+    public String getCurrentStatus() { return currentStatus; }
+    public void setCurrentStatus(String currentStatus) { this.currentStatus = currentStatus; }
+
+    // 对象关联 getter/setter
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+
+    public Region getRegion() { return region; }
+    public void setRegion(Region region) { this.region = region; }
+
+    public List<ServiceResponse> getResponses() { return responses; }
+    public void setResponses(List<ServiceResponse> responses) { this.responses = responses; }
+
+    // 兼容字段 getter/setter
     public String getRegionName() { return regionName; }
     public void setRegionName(String regionName) { this.regionName = regionName; }
 
@@ -77,9 +104,4 @@ public class ServiceRequest {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
-
-    public String getCurrentStatus() { return currentStatus; }
-    public void setCurrentStatus(String currentStatus) { this.currentStatus = currentStatus; }
 }
-
-

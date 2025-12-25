@@ -245,17 +245,17 @@ MERGE INTO regions (region_name, city, province) KEY (region_name, city) VALUES 
 
 
 -- 测试数据：服务需求
-MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, status)
+MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
 KEY (id)
-VALUES (1, 2, 1, '管道维修', '家里水龙头漏水，需要维修', '厕所水龙头一直漏水，希望有经验的师傅帮忙维修一下', 0);
+VALUES (1, 2, 1, '管道维修', '家里水龙头漏水，需要维修', '厕所水龙头一直漏水，希望有经验的师傅帮忙维修一下', '2024-01-20 10:00:00', 0);
 
-MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, status)
+MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
 KEY (id)
-VALUES (2, 2, 2, '助老服务', '帮老人买菜和购物', '希望有爱心人士帮助家中老人买菜和购物，每周2-3次', 0);
+VALUES (2, 2, 2, '助老服务', '帮老人买菜和购物', '希望有爱心人士帮助家中老人买菜和购物，每周2-3次', '2024-01-25 09:00:00', 0);
 
-MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, status)
+MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
 KEY (id)
-VALUES (3, 3, 3, '保洁服务', '需要全屋深度清洁', '搬家后需要彻底清洁，包括厨房、卫生间等', 0);
+VALUES (3, 3, 3, '保洁服务', '需要全屋深度清洁', '搬家后需要彻底清洁，包括厨房、卫生间等', '2024-02-01 14:00:00', 0);
 
 -- 测试数据：服务响应
 MERGE INTO service_responses (id, request_id, user_id, description, status)
@@ -270,3 +270,8 @@ VALUES (2, 2, 2, '我可以帮忙采购，每周固定时间上门', 0);
 MERGE INTO successful_services (id, request_id, request_user_id, response_id, response_user_id, accept_date)
 KEY (id)
 VALUES (1, 1, 2, 1, 3, '2024-01-15');
+
+-- 重置自增序列，避免与测试数据ID冲突
+ALTER TABLE service_requests ALTER COLUMN id RESTART WITH 1000;
+ALTER TABLE service_responses ALTER COLUMN id RESTART WITH 1000;
+ALTER TABLE successful_services ALTER COLUMN id RESTART WITH 1000;

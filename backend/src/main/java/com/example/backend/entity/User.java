@@ -1,7 +1,11 @@
 package com.example.backend.entity;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
+/**
+ * 用户实体
+ */
 public class User {
     private Integer id;
     private String username;
@@ -12,6 +16,11 @@ public class User {
     private String userProfile;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
+
+    // 对象关联：用户发布的需求列表
+    private List<ServiceRequest> serviceRequests;
+    // 对象关联：用户提交的响应列表
+    private List<ServiceResponse> serviceResponses;
 
     public User() {}
 
@@ -41,4 +50,10 @@ public class User {
 
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
+
+    public List<ServiceRequest> getServiceRequests() { return serviceRequests; }
+    public void setServiceRequests(List<ServiceRequest> serviceRequests) { this.serviceRequests = serviceRequests; }
+
+    public List<ServiceResponse> getServiceResponses() { return serviceResponses; }
+    public void setServiceResponses(List<ServiceResponse> serviceResponses) { this.serviceResponses = serviceResponses; }
 }
