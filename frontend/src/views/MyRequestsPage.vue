@@ -600,7 +600,7 @@ const getRequestStatus = (row) => {
 const getBase64 = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.readAsDataURL(file)
+    reader.readAsDataURL(file)//读取为data url格式
     reader.onload = () => resolve(reader.result)
     reader.onerror = error => reject(error)
   })
@@ -657,6 +657,7 @@ const showCreateDialog = () => {
 const handleImageChange = async (file, fileList) => {
   imageFileList.value = fileList
   if (file.raw) {
+    //图片转化为base64编码
     form.imageFiles = await getBase64(file.raw)
   } else {
     form.imageFiles = null
@@ -870,6 +871,7 @@ const handleSubmit = async () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       try {
+        //构建请求数据
         const user = JSON.parse(localStorage.getItem('user'))
         const payload = {
           userId: user.id,
@@ -881,7 +883,7 @@ const handleSubmit = async () => {
           imageFiles: form.imageFiles,
           videoFiles: form.videoFiles
         }
-        
+        //发送请求
         let response
         if (editingId.value) {
           response = await axios.put(`/service-requests/${editingId.value}`, payload)

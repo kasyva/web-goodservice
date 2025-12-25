@@ -30,10 +30,12 @@ public interface ServiceResponseMapper {
     })
     ServiceResponse findByIdWithDetails(Integer id);
 
-    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time " +
+    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time, req.service_type, " +
+            "r.province, r.city, r.region_name " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
+            "LEFT JOIN regions r ON req.region_id = r.id " +
             "ORDER BY sr.create_time DESC")
     List<ServiceResponse> findAll();
 
@@ -44,10 +46,12 @@ public interface ServiceResponseMapper {
             "WHERE sr.request_id = #{requestId}")
     List<ServiceResponse> findByRequestId(Integer requestId);
 
-    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time " +
+    @Select("SELECT sr.*, u.real_name, u.phone, u.username, req.title, req.required_time, req.service_type, " +
+            "r.province, r.city, r.region_name " +
             "FROM service_responses sr " +
             "LEFT JOIN users u ON sr.user_id = u.id " +
             "LEFT JOIN service_requests req ON sr.request_id = req.id " +
+            "LEFT JOIN regions r ON req.region_id = r.id " +
             "WHERE sr.user_id = #{userId} " +
             "ORDER BY sr.create_time DESC")
     List<ServiceResponse> findByUserId(Integer userId);

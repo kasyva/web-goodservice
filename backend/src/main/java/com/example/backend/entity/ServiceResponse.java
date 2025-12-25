@@ -28,6 +28,10 @@ public class ServiceResponse {
     private String username;
     private String title;
     private LocalDateTime requiredTime;
+    private String serviceType;
+    private String province;
+    private String city;
+    private String regionName;
 
     public ServiceResponse() {}
 
@@ -80,4 +84,16 @@ public class ServiceResponse {
 
     public LocalDateTime getRequiredTime() { return requiredTime; }
     public void setRequiredTime(LocalDateTime requiredTime) { this.requiredTime = requiredTime; }
+
+    public String getServiceType() { return serviceType; }
+    public void setServiceType(String serviceType) { this.serviceType = serviceType; }
+
+    public String getProvince() { return province; }
+    public void setProvince(String province) { this.province = province; }
+
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+
+    public String getRegionName() { return regionName; }
+    public void setRegionName(String regionName) { this.regionName = regionName; }
 }

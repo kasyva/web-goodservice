@@ -16,9 +16,6 @@ public interface RegionMapper {
 
     @Select("SELECT * FROM regions WHERE province = #{province}")
     List<Region> findByProvince(String province);
-
-    @Select("SELECT * FROM regions WHERE city = #{city}")
-    List<Region> findByCity(String city);
 }
 
 

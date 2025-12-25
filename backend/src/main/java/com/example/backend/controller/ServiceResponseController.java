@@ -23,7 +23,7 @@ public class ServiceResponseController {
     @GetMapping
     public ResponseEntity<Map<String, Object>> getAllResponses() {
         Map<String, Object> response = new HashMap<>();
-        List<Map<String, Object>> result = serviceResponseService.findAll();
+        List<ServiceResponse> result = serviceResponseService.findAll();
         response.put("success", true);
         response.put("data", result);
         return ResponseEntity.ok(response);
@@ -41,7 +41,7 @@ public class ServiceResponseController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<Map<String, Object>> getResponsesByUser(@PathVariable Integer userId) {
         Map<String, Object> response = new HashMap<>();
-        List<Map<String, Object>> result = serviceResponseService.findByUserId(userId);
+        List<ServiceResponse> result = serviceResponseService.findByUserId(userId);
         response.put("success", true);
         response.put("data", result);
         return ResponseEntity.ok(response);
