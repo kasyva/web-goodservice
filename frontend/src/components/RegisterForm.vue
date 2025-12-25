@@ -49,7 +49,10 @@ const registerForm = reactive({
 });
 
 const validatePhone = (rule, value, callback) => {
-  if (!/^1[3-9]\d{9}$/.test(value)) {
+  if (!value || value === '') {
+    // 手机号为空时，允许通过验证（非必填）
+    callback();
+  } else if (!/^1[3-9]\d{9}$/.test(value)) {
     callback(new Error("请输入正确的11位手机号"));
   } else {
     callback();

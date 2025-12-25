@@ -244,7 +244,7 @@ MERGE INTO regions (region_name, city, province) KEY (region_name, city) VALUES 
 -- VALUES (1, 2, 1, 3, '2024-01-15');
 
 
--- 测试数据：服务需求
+-- 测试数据：服务需求（不指定ID，让数据库自动分配）
 MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
 KEY (id)
 VALUES (1, 2, 1, '管道维修', '家里水龙头漏水，需要维修', '厕所水龙头一直漏水，希望有经验的师傅帮忙维修一下', '2024-01-20 10:00:00', 0);
@@ -271,7 +271,7 @@ MERGE INTO successful_services (id, request_id, request_user_id, response_id, re
 KEY (id)
 VALUES (1, 1, 2, 1, 3, '2024-01-15');
 
--- 重置自增序列，避免与测试数据ID冲突
-ALTER TABLE service_requests ALTER COLUMN id RESTART WITH 1000;
-ALTER TABLE service_responses ALTER COLUMN id RESTART WITH 1000;
-ALTER TABLE successful_services ALTER COLUMN id RESTART WITH 1000;
+-- 设置自增序列从10开始，为测试数据预留1-9的ID空间
+ALTER TABLE service_requests ALTER COLUMN id RESTART WITH 10;
+ALTER TABLE service_responses ALTER COLUMN id RESTART WITH 10;
+ALTER TABLE successful_services ALTER COLUMN id RESTART WITH 10;
