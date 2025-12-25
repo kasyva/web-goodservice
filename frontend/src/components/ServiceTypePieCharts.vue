@@ -64,13 +64,13 @@ const updateChart = async () => {
   const option = {
     title: [
       {
-        text: '需求数占比',
+        text: '发布需求数',
         left: '50%',
         top: '0%',
         textAlign: 'center',
       },
       {
-        text: '成功响应数占比',
+        text: '成功响应数',
         left: '50%',
         top: '50%',
         textAlign: 'center',

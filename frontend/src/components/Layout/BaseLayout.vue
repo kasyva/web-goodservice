@@ -91,7 +91,7 @@ export default {
 .card-container {
   height: 100vh;
   background: #ebebebff;
-  overflow: auto;
+  overflow: hidden; /* 关键：不要让 layout 外层滚动，否则内层 100% 高度难生效 */
 }
 
 .header-menu {
@@ -128,6 +128,6 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden; /* 关键：让内部页面自己滚动，避免外层撑高 */
 }
 </style>
