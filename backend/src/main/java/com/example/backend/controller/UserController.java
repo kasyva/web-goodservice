@@ -79,4 +79,27 @@ public class UserController {
         response.put("data", users);
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/{id}/verify-password")
+    public ResponseEntity<Map<String, Object>> verifyPassword(@PathVariable Integer id, @RequestBody Map<String, String> data) {
+        Map<String, Object> response = new HashMap<>();
+        
+        User user = userMapper.findById(id);
+        if (user == null) {
+            response.put("success", false);
+            response.put("message", "用户不存在");
+            return ResponseEntity.ok(response);
+        }
+
+        String oldPassword = data.get("oldPassword");
+        if (oldPassword == null || !oldPassword.equals(user.getPassword())) {
+            response.put("success", false);
+            response.put("message", "旧密码不正确");
+            return ResponseEntity.ok(response);
+        }
+
+        response.put("success", true);
+        response.put("message", "密码验证成功");
+        return ResponseEntity.ok(response);
+    }
 }
