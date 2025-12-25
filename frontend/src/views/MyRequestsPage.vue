@@ -819,6 +819,8 @@ const handleAcceptResponse = async (row) => {
     } catch (error) {
       ElMessage.error('操作失败：' + (error.response?.data?.message || error.message))
     }
+  }).catch(() => {
+    // 用户取消操作，不做任何处理
   })
 }
 
@@ -842,6 +844,8 @@ const handleRejectResponse = async (row) => {
     } catch (error) {
       ElMessage.error('操作失败：' + (error.response?.data?.message || error.message))
     }
+  }).catch(() => {
+    // 用户取消操作，不做任何处理
   })
 }
 
@@ -860,6 +864,8 @@ const handleDelete = async (row) => {
     } catch (error) {
       ElMessage.error('删除失败')
     }
+  }).catch(() => {
+    // 用户取消操作，不做任何处理
   })
 }
 

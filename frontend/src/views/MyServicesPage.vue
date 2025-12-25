@@ -909,6 +909,8 @@ const handleDeleteFromDialog = async () => {
     } catch (error) {
       ElMessage.error('删除失败：' + (error.response?.data?.message || error.message))
     }
+  }).catch(() => {
+    // 用户取消删除，不做任何操作
   })
 }
 
