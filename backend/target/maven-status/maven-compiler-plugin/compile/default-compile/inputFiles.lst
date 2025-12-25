@@ -20,3 +20,10 @@
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/mapper/ServiceTypeMapper.java
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/mapper/SuccessfulServiceMapper.java
 /Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/mapper/UserMapper.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/service/AuthService.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/service/RegionService.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/service/ServiceRequestService.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/service/ServiceResponseService.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/service/ServiceTypeService.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/service/StatisticsService.java
+/Users/chenxuanli/Desktop/web-goodservice/backend/src/main/java/com/example/backend/service/UserService.java

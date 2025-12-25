@@ -1,7 +1,7 @@
 package com.example.backend.controller;
 
 import com.example.backend.entity.User;
-import com.example.backend.mapper.UserMapper;
+import com.example.backend.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,17 +14,17 @@ import java.util.Map;
 @CrossOrigin(origins = "*")
 public class UserController {
 
-    private final UserMapper userMapper;
+    private final UserService userService;
 
-    public UserController(UserMapper userMapper) {
-        this.userMapper = userMapper;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> getUser(@PathVariable Integer id) {
         Map<String, Object> response = new HashMap<>();
-        User user = userMapper.findById(id);
-        
+        User user = userService.findById(id);
+
         if (user == null) {
             response.put("success", false);
             response.put("message", "用户不存在");
@@ -37,10 +37,11 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> updateUser(@PathVariable Integer id, @RequestBody Map<String, String> updateData) {
+    public ResponseEntity<Map<String, Object>> updateUser(@PathVariable Integer id,
+                                                          @RequestBody Map<String, String> updateData) {
         Map<String, Object> response = new HashMap<>();
 
-        User user = userMapper.findById(id);
+        User user = userService.findById(id);
         if (user == null) {
             response.put("success", false);
             response.put("message", "用户不存在");
@@ -56,8 +57,7 @@ public class UserController {
         if (phone != null) user.setPhone(phone);
         if (userProfile != null) user.setUserProfile(userProfile);
         if (password != null && !password.isEmpty()) {
-            // 验证密码强度
-            if (password.length() < 6 || !password.matches(".*\\d.*\\d.*")) {
+            if (!userService.isValidPassword(password)) {
                 response.put("success", false);
                 response.put("message", "密码不符合要求：至少6位，包含至少两个数字，不能全大写或全小写");
                 return ResponseEntity.ok(response);
@@ -65,7 +65,7 @@ public class UserController {
             user.setPassword(password);
         }
 
-        userMapper.update(user);
+        userService.updateUser(user);
         response.put("success", true);
         response.put("message", "更新成功");
         return ResponseEntity.ok(response);
@@ -74,17 +74,18 @@ public class UserController {
     @GetMapping("/admins")
     public ResponseEntity<Map<String, Object>> getAllUsers() {
         Map<String, Object> response = new HashMap<>();
-        List<User> users = userMapper.findByType("普通用户");
+        List<User> users = userService.findByType("普通用户");
         response.put("success", true);
         response.put("data", users);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/verify-password")
-    public ResponseEntity<Map<String, Object>> verifyPassword(@PathVariable Integer id, @RequestBody Map<String, String> data) {
+    public ResponseEntity<Map<String, Object>> verifyPassword(@PathVariable Integer id,
+                                                               @RequestBody Map<String, String> data) {
         Map<String, Object> response = new HashMap<>();
-        
-        User user = userMapper.findById(id);
+
+        User user = userService.findById(id);
         if (user == null) {
             response.put("success", false);
             response.put("message", "用户不存在");
@@ -92,7 +93,7 @@ public class UserController {
         }
 
         String oldPassword = data.get("oldPassword");
-        if (oldPassword == null || !oldPassword.equals(user.getPassword())) {
+        if (!userService.verifyPassword(id, oldPassword)) {
             response.put("success", false);
             response.put("message", "旧密码不正确");
             return ResponseEntity.ok(response);
