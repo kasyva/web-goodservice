@@ -24,7 +24,7 @@ public class AuthService {
     }
 
     public boolean isAdmin(String userType) {
-        return "管理员".equals(userType) || "系统管理员".equals(userType) || "ADMIN".equals(userType);
+        return "系统管理员".equals(userType);
     }
 
     public boolean isValidPassword(String password) {
@@ -44,7 +44,9 @@ public class AuthService {
     }
 
     public void registerUser(User user) {
+        //设置默认为普通用户
         user.setUserType("普通用户");
+        //调用mapper插入数据库
         userMapper.insert(user);
     }
 }
