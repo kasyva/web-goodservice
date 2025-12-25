@@ -432,6 +432,41 @@
               placeholder="请输入您的服务描述"
           ></el-input>
         </el-form-item>
+        
+        <el-form-item label="图片文件">
+          <el-upload
+              class="upload-demo"
+              :auto-upload="false"
+              :on-change="handleRespondImageChange"
+              :on-remove="handleRespondImageRemove"
+              :file-list="respondImageFileList"
+              list-type="picture"
+              accept="image/*"
+              :limit="1"
+          >
+            <el-button type="primary">点击上传图片</el-button>
+          </el-upload>
+        </el-form-item>
+
+        <el-form-item label="视频文件">
+          <el-upload
+              class="upload-demo"
+              :auto-upload="false"
+              :on-change="handleRespondVideoChange"
+              :on-remove="handleRespondVideoRemove"
+              :file-list="respondVideoFileList"
+              list-type="text"
+              accept="video/mp4,video/webm,video/ogg"
+              :limit="1"
+          >
+            <el-button type="primary">点击上传视频</el-button>
+            <template #tip>
+              <div class="el-upload__tip">
+                支持MP4、WebM、Ogg格式，大小不超过10MB
+              </div>
+            </template>
+          </el-upload>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="showRespondDialog = false">取消</el-button>
@@ -964,8 +999,12 @@ const handleMyRowClick = (row) => {
 // “我服务”按钮
 const showRespondDialog = ref(false);
 const responseForm = ref({
-  description: ""
+  description: "",
+  imageFiles: null,
+  videoFiles: null
 });
+const respondImageFileList = ref([]);
+const respondVideoFileList = ref([]);
 
 // 判断是否是自己发布的需求
 const isOwnRequest = (row) => {
@@ -977,6 +1016,59 @@ const handleRespond = (row) => {
   selectedRequest.value = row;
   showRespondDialog.value = true;
   responseForm.value.description = "";
+  responseForm.value.imageFiles = null;
+  responseForm.value.videoFiles = null;
+  respondImageFileList.value = [];
+  respondVideoFileList.value = [];
+};
+
+// 处理"我服务"弹窗的图片上传
+const handleRespondImageChange = async (file, fileList) => {
+  respondImageFileList.value = fileList;
+  if (file.raw) {
+    responseForm.value.imageFiles = await getBase64(file.raw);
+  } else {
+    responseForm.value.imageFiles = null;
+  }
+};
+
+const handleRespondImageRemove = (file, fileList) => {
+  respondImageFileList.value = fileList;
+  responseForm.value.imageFiles = null;
+};
+
+// 处理"我服务"弹窗的视频上传
+const handleRespondVideoChange = async (file, fileList) => {
+  respondVideoFileList.value = fileList;
+  if (file.raw) {
+    // 检查文件格式
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+    if (!allowedTypes.includes(file.raw.type)) {
+      ElMessage.error(`不支持的视频格式: ${file.raw.type}。请使用MP4、WebM或Ogg格式`);
+      respondVideoFileList.value = [];
+      responseForm.value.videoFiles = null;
+      return;
+    }
+    
+    // 检查文件大小（限制为10MB）
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    if (file.raw.size > maxSize) {
+      ElMessage.error('视频文件大小不能超过10MB');
+      respondVideoFileList.value = [];
+      responseForm.value.videoFiles = null;
+      return;
+    }
+    
+    responseForm.value.videoFiles = await getBase64(file.raw);
+    ElMessage.success('视频上传成功');
+  } else {
+    responseForm.value.videoFiles = null;
+  }
+};
+
+const handleRespondVideoRemove = (file, fileList) => {
+  respondVideoFileList.value = fileList;
+  responseForm.value.videoFiles = null;
 };
 
 const handleSubmitResponse = async () => {
@@ -986,6 +1078,8 @@ const handleSubmitResponse = async () => {
       requestId: selectedRequest.value.id,
       userId: user.id,
       description: responseForm.value.description,
+      imageFiles: responseForm.value.imageFiles,
+      videoFiles: responseForm.value.videoFiles,
       status: 0
     };
 
@@ -994,6 +1088,10 @@ const handleSubmitResponse = async () => {
       ElMessage.success("提交成功");
       showRespondDialog.value = false;
       responseForm.value.description = "";
+      responseForm.value.imageFiles = null;
+      responseForm.value.videoFiles = null;
+      respondImageFileList.value = [];
+      respondVideoFileList.value = [];
     } else {
       ElMessage.error(response.data.message);
     }
