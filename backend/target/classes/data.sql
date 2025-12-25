@@ -271,7 +271,7 @@ MERGE INTO successful_services (id, request_id, request_user_id, response_id, re
 KEY (id)
 VALUES (1, 1, 2, 1, 3, '2024-01-15');
 
--- 设置自增序列从10开始，为测试数据预留1-9的ID空间
-ALTER TABLE service_requests ALTER COLUMN id RESTART WITH 10;
-ALTER TABLE service_responses ALTER COLUMN id RESTART WITH 10;
-ALTER TABLE successful_services ALTER COLUMN id RESTART WITH 10;
+-- -- 设置自增序列从10开始，为测试数据预留1-9的ID空间
+-- ALTER TABLE service_requests ALTER COLUMN id RESTART WITH 4;
+-- ALTER TABLE service_responses ALTER COLUMN id RESTART WITH 3;
+-- ALTER TABLE successful_services ALTER COLUMN id RESTART WITH 2;
