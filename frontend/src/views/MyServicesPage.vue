@@ -122,6 +122,7 @@
             <el-table-column label="操作" width=120>
               <template #default="scope">
                 <el-button
+                    v-if="!isOwnRequest(scope.row)"
                     size="small"
                     type="primary"
                     plain
@@ -130,6 +131,7 @@
                 >
                   我服务
                 </el-button>
+                <span v-else class="own-request-tip">本人需求</span>
               </template>
             </el-table-column>
           </el-table>
@@ -965,6 +967,12 @@ const responseForm = ref({
   description: ""
 });
 
+// 判断是否是自己发布的需求
+const isOwnRequest = (row) => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  return row.userId === user.id;
+};
+
 const handleRespond = (row) => {
   selectedRequest.value = row;
   showRespondDialog.value = true;
@@ -1081,5 +1089,11 @@ h2 {
   width: 300px;
   margin-right: 10px;
   margin-top: 10px;
+}
+
+/* 自己的需求提示 */
+.own-request-tip {
+  color: #909399;
+  font-size: 12px;
 }
 </style>
