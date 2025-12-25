@@ -16,8 +16,6 @@ export default {
       return route.path !== '/login' && route.path !== '/register'
     })
 
-    // You might need a way to update currentUser when user logs in/out.
-    // This example assumes it's handled via local storage and component re-render on route change.
     watch(
       () => localStorage.getItem('user'),
       (newUser) => {
@@ -48,14 +46,5 @@ body {
 #app {
   min-height: 100vh;
   border-radius: 0 !important;
-}
-
-.el-header {
-  padding: 0;
-  background: #409EFF;
-}
-
-.el-main {
-  min-height: calc(100vh - 60px);
 }
 </style>

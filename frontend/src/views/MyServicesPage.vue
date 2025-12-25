@@ -1132,12 +1132,6 @@ onMounted(() => {
   padding: 10px;
 }
 
-.header-filters {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 h2 {
   margin: 0;
 }
@@ -1149,21 +1143,6 @@ h2 {
   gap: 6px;
 }
 
-.header-search-icon {
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.header-search-input {
-  max-width: 180px;
-}
-
-/* 地域级联，在表头里靠右一点 */
-.region-cascader {
-  min-width: 180px;
-}
-
-/* 整行可点击，光标变手型 */
 ::v-deep(.el-table__row) {
   cursor: pointer;
 }

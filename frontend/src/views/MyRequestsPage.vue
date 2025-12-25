@@ -350,12 +350,9 @@
 <script setup>
 import { reactive, ref, computed, onMounted } from 'vue'
 import axios from '../axios'
-import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ColumnSearch from "@/components/ColumnSearch.vue";
 import RegionFilter from "@/components/RegionFilter.vue";
-
-const router = useRouter()
 
 const requests = ref([])
 const loading = ref(false)
@@ -947,16 +944,6 @@ h2 {
   gap: 6px;
 }
 
-.header-search-icon {
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.header-dropdown-icon {
-  margin-left: 4px;
-}
-
-/* 整行可点击，光标变手型 */
 ::v-deep(.el-table__row) {
   cursor: pointer;
 }

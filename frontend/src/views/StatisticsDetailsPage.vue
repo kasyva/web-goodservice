@@ -447,11 +447,6 @@ onUnmounted(() => {
   border: 1px solid #ebeef5;
 }
 
-:deep(.el-form--inline .el-form-item) {
-  margin-right: 20px;
-  margin-bottom: 0;
-}
-
 .main-content-area {
   display: flex;
   gap: 16px;
@@ -473,23 +468,4 @@ onUnmounted(() => {
   margin-top: 40px;
 }
 
-.chart-empty {
-  height: 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #909399;
-  font-size: 14px;
-}
-
-.details-section {
-  position: relative;
-}
-
-.title-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
 </style>

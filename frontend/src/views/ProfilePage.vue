@@ -198,13 +198,6 @@ onMounted(() => {
   margin: 20px auto;
 }
 
-.profile .el-input {
-  max-width: 300px;
-}
-.profile .el-textarea {
-  max-width: 300px;
-}
-
 h2 {
   margin: 0;
 }
