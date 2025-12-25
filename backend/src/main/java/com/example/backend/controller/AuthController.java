@@ -24,6 +24,7 @@ public class AuthController {
     public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> loginData) {
         String username = loginData.get("username");
         String password = loginData.get("password");
+        String loginType = loginData.get("type"); // "user" 或 "system"
 
         User user = userMapper.findByUsername(username);
         
@@ -32,6 +33,22 @@ public class AuthController {
         if (user == null || !user.getPassword().equals(password)) {
             response.put("success", false);
             response.put("message", "用户名或密码错误");
+            return ResponseEntity.ok(response);
+        }
+
+        // 验证用户类型与登录入口是否匹配
+        String userType = user.getUserType();
+        boolean isAdmin = "管理员".equals(userType) || "系统管理员".equals(userType) || "ADMIN".equals(userType);
+        
+        if ("system".equals(loginType) && !isAdmin) {
+            response.put("success", false);
+            response.put("message", "该账号不是管理员，请使用用户登录");
+            return ResponseEntity.ok(response);
+        }
+        
+        if ("user".equals(loginType) && isAdmin) {
+            response.put("success", false);
+            response.put("message", "管理员账号请使用系统登录");
             return ResponseEntity.ok(response);
         }
 
