@@ -1,1 +1,7 @@
 node_modules/
+
+# H2 Database files
+*.mv.db
+*.trace.db
+data/
+backend/data/
