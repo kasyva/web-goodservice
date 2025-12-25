@@ -309,10 +309,10 @@
     </el-dialog>
 
     <!-- 查看响应对话框 -->
-    <el-dialog :title="currentRequestTitle + ' 的服务响应'" v-model="showResponsesDialog" width="800px">
-      <el-table :data="currentRequestResponses" v-loading="loading">
+    <el-dialog :title="currentRequestTitle + ' 的服务响应'" v-model="showResponsesDialog" width="900px">
+      <el-table :data="currentRequestResponses" v-loading="loading" @row-click="handleResponseRowClick">
         <el-table-column prop="description" label="响应描述" show-overflow-tooltip></el-table-column>
-        <el-table-column prop="username" label="响应用户" width="120"></el-table-column>
+        <el-table-column prop="realName" label="响应用户" width="120"></el-table-column>
         <el-table-column prop="phone" label="联系电话" width="150"></el-table-column>
         <el-table-column prop="status" label="状态" width="100">
           <template #default="scope">
@@ -321,19 +321,25 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column label="操作" width="280">
           <template #default="scope">
+            <el-button
+              size="small"
+              type="primary"
+              plain
+              @click.stop="handleViewResponseDetail(scope.row)"
+            >查看详情</el-button>
             <el-button
               size="small"
               type="success"
               v-if="scope.row.status === 0"
-              @click="handleAcceptResponse(scope.row)"
+              @click.stop="handleAcceptResponse(scope.row)"
             >接受</el-button>
             <el-button
               size="small"
               type="danger"
               v-if="scope.row.status === 0"
-              @click="handleRejectResponse(scope.row)"
+              @click.stop="handleRejectResponse(scope.row)"
             >拒绝</el-button>
           </template>
         </el-table-column>
@@ -342,6 +348,66 @@
         <span class="dialog-footer">
           <el-button @click="showResponsesDialog = false">关闭</el-button>
         </span>
+      </template>
+    </el-dialog>
+
+    <!-- 响应详情对话框 -->
+    <el-dialog
+        v-model="showResponseDetailDialog"
+        title="服务响应详情"
+        width="800px"
+        style="margin-top: 10px;"
+    >
+      <el-descriptions :column="2" border v-if="selectedResponse">
+        <el-descriptions-item label="响应用户">
+          {{ selectedResponse.realName }}
+        </el-descriptions-item>
+        <el-descriptions-item label="联系电话">
+          {{ selectedResponse.phone }}
+        </el-descriptions-item>
+        <el-descriptions-item label="响应时间">
+          {{ formatDateTime(selectedResponse.createTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="更新时间">
+          {{ formatDateTime(selectedResponse.updateTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="状态">
+          <el-tag :type="getStatusType(selectedResponse.status)">
+            {{ getStatusText(selectedResponse.status) }}
+          </el-tag>
+        </el-descriptions-item>
+      </el-descriptions>
+
+      <!-- 描述：单独块 -->
+      <h3 style="margin-top: 20px;">服务描述</h3>
+      <div class="description-text">
+        {{ selectedResponse?.description }}
+      </div>
+
+      <!-- 图片 -->
+      <h3 v-if="selectedResponse?.imageFiles" style="margin-top: 20px;">图片</h3>
+      <div v-if="selectedResponse?.imageFiles">
+        <img
+            :src="selectedResponse.imageFiles"
+            class="detail-img"
+        />
+      </div>
+
+      <!-- 视频 -->
+      <h3 v-if="selectedResponse?.videoFiles" style="margin-top: 20px;">视频</h3>
+      <div v-if="selectedResponse?.videoFiles">
+        <video
+            :src="selectedResponse.videoFiles"
+            controls
+            class="detail-video"
+            preload="metadata"
+        >
+          您的浏览器不支持视频播放
+        </video>
+      </div>
+
+      <template #footer>
+        <el-button @click="showResponseDetailDialog = false">关闭</el-button>
       </template>
     </el-dialog>
   </div>
@@ -366,6 +432,10 @@ const showResponsesDialog = ref(false)
 const currentRequestResponses = ref([])
 const currentRequestTitle = ref('')
 const currentRequestId = ref(null)
+
+// 响应详情对话框
+const showResponseDetailDialog = ref(false)
+const selectedResponse = ref(null)
 
 // 详情对话框
 const showDetailDialog = ref(false)
@@ -762,6 +832,17 @@ const handleViewResponses = async (requestId, title) => {
   } catch (error) {
     ElMessage.error('加载服务响应失败：' + (error.response?.data?.message || error.message))
   }
+}
+
+// 查看响应详情
+const handleViewResponseDetail = (row) => {
+  selectedResponse.value = row
+  showResponseDetailDialog.value = true
+}
+
+// 响应行点击
+const handleResponseRowClick = (row) => {
+  handleViewResponseDetail(row)
 }
 
 const handleEdit = async (row) => {
