@@ -193,6 +193,7 @@
             format="YYYY-MM-DD HH:mm"
             value-format="YYYY-MM-DD HH:mm:ss"
             style="width: 100%"
+            :disabled-date="disabledDate"
           />
         </el-form-item>
         <el-form-item label="图片" prop="imageFiles">
@@ -391,6 +392,12 @@ const rules = reactive({
   description: [{ required: true, message: '请输入描述', trigger: 'blur' }],
   requiredTime: [{ required: true, message: '请选择需求时间', trigger: 'change' }]
 })
+
+// 禁用当前时间之前的日期
+const disabledDate = (time) => {
+  // 禁用今天之前的所有日期
+  return time.getTime() < Date.now() - 24 * 60 * 60 * 1000
+}
 
 // 分页相关
 const currentPage = ref(1);
