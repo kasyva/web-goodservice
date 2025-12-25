@@ -993,8 +993,14 @@ const handleVideoRemove = (file, fileList) => {
 
 // 行点击 → 查看详情（我的服务）
 const handleMyRowClick = (row) => {
-  selectedRequest.value = row;
-  showDetailDialog.value = true;
+  // 通过 requestId 找到对应的需求
+  const request = requests.value.find(req => req.id === row.requestId);
+  if (request) {
+    selectedRequest.value = request;
+    showDetailDialog.value = true;
+  } else {
+    ElMessage.warning('未找到对应的需求信息');
+  }
 };
 
 
