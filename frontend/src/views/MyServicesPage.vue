@@ -221,7 +221,6 @@
                 prop="requiredTime"
                 label="需求时间"
                 width="140"
-                sortable
             >
               <template #default="scope">
                 {{ scope.row.requiredTime ? formatTimeShort(scope.row.requiredTime) : '未设置' }}
@@ -658,30 +657,36 @@ const filterTableData = computed(() => {
     list = list.filter(r => selectedStatus.value.includes(r.currentStatus));
   }
 
-  // 按需求时间排序：今天和未来的优先，已过期的放最后
+  // 按需求时间排序：未来的时间优先，最接近当前时间的排在最前面
   list.sort((a, b) => {
     const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     
-    // 获取需求时间，如果没有则使用一个很远的过去时间
-    const timeA = a.requiredTime ? new Date(a.requiredTime) : new Date(0);
-    const timeB = b.requiredTime ? new Date(b.requiredTime) : new Date(0);
+    // 解析需求时间
+    const parseTime = (timeStr) => {
+      if (!timeStr) return null;
+      const str = String(timeStr).replace('T', ' ').split('.')[0];
+      return new Date(str);
+    };
     
-    // 判断是否过期（需求时间在今天之前）
-    const isExpiredA = timeA < today;
-    const isExpiredB = timeB < today;
-    
-    // 如果一个过期一个未过期，未过期的排前面
-    if (isExpiredA && !isExpiredB) return 1;
-    if (!isExpiredA && isExpiredB) return -1;
-    
-    // 如果都未过期，按时间升序（最近的在前）
-    if (!isExpiredA && !isExpiredB) {
-      return timeA.getTime() - timeB.getTime();
-    }
-    
-    // 如果都过期，按时间降序（最近过期的在前）
-    return timeB.getTime() - timeA.getTime();
+    const timeA = parseTime(a.requiredTime);
+    const timeB = parseTime(b.requiredTime);
+
+    // 没有需求时间的排在最后
+    if (!timeA && !timeB) return 0;
+    if (!timeA) return 1;
+    if (!timeB) return -1;
+
+    const isFutureA = timeA >= now;
+    const isFutureB = timeB >= now;
+
+    // 未来的时间优先于过去的时间
+    if (isFutureA && !isFutureB) return -1;
+    if (!isFutureA && isFutureB) return 1;
+
+    // 都是未来或都是过去，按照与当前时间的距离排序
+    const diffA = Math.abs(timeA - now);
+    const diffB = Math.abs(timeB - now);
+    return diffA - diffB;
   });
 
   return list;
@@ -733,30 +738,36 @@ const filterMyTableData = computed(() => {
     );
   }
 
-  // 按需求时间排序：今天和未来的优先，已过期的放最后
+  // 按需求时间排序：未来的时间优先，最接近当前时间的排在最前面
   list.sort((a, b) => {
     const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     
-    // 获取需求时间，如果没有则使用一个很远的过去时间
-    const timeA = a.requiredTime ? new Date(a.requiredTime) : new Date(0);
-    const timeB = b.requiredTime ? new Date(b.requiredTime) : new Date(0);
+    // 解析需求时间
+    const parseTime = (timeStr) => {
+      if (!timeStr) return null;
+      const str = String(timeStr).replace('T', ' ').split('.')[0];
+      return new Date(str);
+    };
     
-    // 判断是否过期（需求时间在今天之前）
-    const isExpiredA = timeA < today;
-    const isExpiredB = timeB < today;
-    
-    // 如果一个过期一个未过期，未过期的排前面
-    if (isExpiredA && !isExpiredB) return 1;
-    if (!isExpiredA && isExpiredB) return -1;
-    
-    // 如果都未过期，按时间升序（最近的在前）
-    if (!isExpiredA && !isExpiredB) {
-      return timeA.getTime() - timeB.getTime();
-    }
-    
-    // 如果都过期，按时间降序（最近过期的在前）
-    return timeB.getTime() - timeA.getTime();
+    const timeA = parseTime(a.requiredTime);
+    const timeB = parseTime(b.requiredTime);
+
+    // 没有需求时间的排在最后
+    if (!timeA && !timeB) return 0;
+    if (!timeA) return 1;
+    if (!timeB) return -1;
+
+    const isFutureA = timeA >= now;
+    const isFutureB = timeB >= now;
+
+    // 未来的时间优先于过去的时间
+    if (isFutureA && !isFutureB) return -1;
+    if (!isFutureA && isFutureB) return 1;
+
+    // 都是未来或都是过去，按照与当前时间的距离排序
+    const diffA = Math.abs(timeA - now);
+    const diffB = Math.abs(timeB - now);
+    return diffA - diffB;
   });
 
   return list;

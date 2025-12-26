@@ -161,12 +161,12 @@
       <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
         <el-form-item label="服务类型" prop="serviceType">
           <el-select v-model="form.serviceType" placeholder="请选择服务类型">
-            <el-option label="管道维修" value="管道维修"></el-option>
-            <el-option label="助老服务" value="助老服务"></el-option>
-            <el-option label="保洁服务" value="保洁服务"></el-option>
-            <el-option label="就诊服务" value="就诊服务"></el-option>
-            <el-option label="营养餐服务" value="营养餐服务"></el-option>
-            <el-option label="定期接送服务" value="定期接送服务"></el-option>
+            <el-option
+              v-for="type in serviceTypes"
+              :key="type.id"
+              :label="type.typeName"
+              :value="type.typeName"
+            ></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="地域" prop="regionId">
@@ -425,6 +425,7 @@ const loading = ref(false)
 const showDialog = ref(false)
 const editingId = ref(null)
 const regions = ref([])
+const serviceTypes = ref([]) // 服务类型列表
 const imageFileList = ref([])
 const videoFileList = ref([])
 const formRef = ref(null) // 表单引用
@@ -474,15 +475,13 @@ const regionValue = ref([]);
 const selectedServiceType = ref([]); // 选中的服务类型
 const selectedStatus = ref([]); // 选中的状态
 
-// 服务类型过滤
-const serviceTypeFilters = [
-  {text: "管道维修", value: "管道维修"},
-  {text: "助老服务", value: "助老服务"},
-  {text: "保洁服务", value: "保洁服务"},
-  {text: "就诊服务", value: "就诊服务"},
-  {text: "营养餐服务", value: "营养餐服务"},
-  {text: "定期接送服务", value: "定期接送服务"}
-];
+// 服务类型过滤（动态生成）
+const serviceTypeFilters = computed(() => {
+  return serviceTypes.value.map(t => ({
+    text: t.typeName,
+    value: t.typeName
+  }))
+})
 
 // 状态过滤
 const statusFilters = [
@@ -818,6 +817,17 @@ const loadRegions = async () => {
   }
 }
 
+const loadServiceTypes = async () => {
+  try {
+    const response = await axios.get('/service-types')
+    if (response.data.success) {
+      serviceTypes.value = response.data.data
+    }
+  } catch (error) {
+    console.error('加载服务类型失败', error)
+  }
+}
+
 const handleViewResponses = async (requestId, title) => {
   currentRequestId.value = requestId
   currentRequestTitle.value = title
@@ -1002,6 +1012,7 @@ const handleSubmit = async () => {
 onMounted(() => {
   loadRequests()
   loadRegions()
+  loadServiceTypes()
 })
 </script>
 

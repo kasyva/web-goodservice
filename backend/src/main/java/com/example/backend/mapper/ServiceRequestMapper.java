@@ -71,7 +71,7 @@ public interface ServiceRequestMapper {
 
     @Insert("INSERT INTO service_requests (user_id, region_id, service_type, title, description, required_time, image_files, video_files, status) " +
             "VALUES (#{userId}, #{regionId}, #{serviceType}, #{title}, #{description}, #{requiredTime}, #{imageFiles}, #{videoFiles}, #{status})")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Options(useGeneratedKeys = true, keyProperty = "id")//自增生成主键，将生成的主键赋给id
     int insert(ServiceRequest request);
 
     @Update("UPDATE service_requests SET region_id = #{regionId}, service_type = #{serviceType}, " +

@@ -244,34 +244,34 @@ MERGE INTO regions (region_name, city, province) KEY (region_name, city) VALUES 
 -- VALUES (1, 2, 1, 3, '2024-01-15');
 
 
--- 测试数据：服务需求（不指定ID，让数据库自动分配）
-MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
-KEY (id)
-VALUES (1, 2, 1, '管道维修', '家里水龙头漏水，需要维修', '厕所水龙头一直漏水，希望有经验的师傅帮忙维修一下', '2024-01-20 10:00:00', 0);
+-- -- 测试数据：服务需求（不指定ID，让数据库自动分配）
+-- MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
+-- KEY (id)
+-- VALUES (1, 2, 1, '管道维修', '家里水龙头漏水，需要维修', '厕所水龙头一直漏水，希望有经验的师傅帮忙维修一下', '2024-01-20 10:00:00', 0);
 
-MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
-KEY (id)
-VALUES (2, 2, 2, '助老服务', '帮老人买菜和购物', '希望有爱心人士帮助家中老人买菜和购物，每周2-3次', '2024-01-25 09:00:00', 0);
+-- MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
+-- KEY (id)
+-- VALUES (2, 2, 2, '助老服务', '帮老人买菜和购物', '希望有爱心人士帮助家中老人买菜和购物，每周2-3次', '2024-01-25 09:00:00', 0);
 
-MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
-KEY (id)
-VALUES (3, 3, 3, '保洁服务', '需要全屋深度清洁', '搬家后需要彻底清洁，包括厨房、卫生间等', '2024-02-01 14:00:00', 0);
+-- MERGE INTO service_requests (id, user_id, region_id, service_type, title, description, required_time, status)
+-- KEY (id)
+-- VALUES (3, 3, 3, '保洁服务', '需要全屋深度清洁', '搬家后需要彻底清洁，包括厨房、卫生间等', '2024-02-01 14:00:00', 0);
 
--- 测试数据：服务响应
-MERGE INTO service_responses (id, request_id, user_id, description, status)
-KEY (id)
-VALUES (1, 1, 3, '我有多年的维修经验，可以帮您修理水龙头', 0);
+-- -- 测试数据：服务响应
+-- MERGE INTO service_responses (id, request_id, user_id, description, status)
+-- KEY (id)
+-- VALUES (1, 1, 3, '我有多年的维修经验，可以帮您修理水龙头', 0);
 
-MERGE INTO service_responses (id, request_id, user_id, description, status)
-KEY (id)
-VALUES (2, 2, 2, '我可以帮忙采购，每周固定时间上门', 0);
+-- MERGE INTO service_responses (id, request_id, user_id, description, status)
+-- KEY (id)
+-- VALUES (2, 2, 2, '我可以帮忙采购，每周固定时间上门', 0);
 
--- 测试数据：成功服务记录
-MERGE INTO successful_services (id, request_id, request_user_id, response_id, response_user_id, accept_date)
-KEY (id)
-VALUES (1, 1, 2, 1, 3, '2024-01-15');
+-- -- 测试数据：成功服务记录
+-- MERGE INTO successful_services (id, request_id, request_user_id, response_id, response_user_id, accept_date)
+-- KEY (id)
+-- VALUES (1, 1, 2, 1, 3, '2024-01-15');
 
--- -- 设置自增序列从10开始，为测试数据预留1-9的ID空间
--- ALTER TABLE service_requests ALTER COLUMN id RESTART WITH 4;
--- ALTER TABLE service_responses ALTER COLUMN id RESTART WITH 3;
--- ALTER TABLE successful_services ALTER COLUMN id RESTART WITH 2;
+-- -- -- 设置自增序列从10开始，为测试数据预留1-9的ID空间
+-- -- ALTER TABLE service_requests ALTER COLUMN id RESTART WITH 4;
+-- -- ALTER TABLE service_responses ALTER COLUMN id RESTART WITH 3;
+-- -- ALTER TABLE successful_services ALTER COLUMN id RESTART WITH 2;
