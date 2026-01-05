@@ -19,7 +19,19 @@ public class ServiceRequestController {
     public ServiceRequestController(ServiceRequestService serviceRequestService) {
         this.serviceRequestService = serviceRequestService;
     }
+    //创建需求
+    @PostMapping
+    public ResponseEntity<Map<String, Object>> createRequest(@RequestBody ServiceRequest request) {
+        Map<String, Object> response = new HashMap<>();
+        //调用service创建需求
+        serviceRequestService.create(request);
 
+        response.put("success", true);
+        response.put("message", "发布成功");
+        response.put("data", request);
+        return ResponseEntity.ok(response);
+    }
+    //获取所有需求
     @GetMapping
     public ResponseEntity<Map<String, Object>> getAllRequests(@RequestParam(required = false) String serviceType) {
         Map<String, Object> response = new HashMap<>();
@@ -28,7 +40,7 @@ public class ServiceRequestController {
         response.put("data", requests);
         return ResponseEntity.ok(response);
     }
-
+    //获取单个需求详情
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> getRequest(@PathVariable Integer id) {
         Map<String, Object> response = new HashMap<>();
@@ -44,7 +56,7 @@ public class ServiceRequestController {
         response.put("data", request);
         return ResponseEntity.ok(response);
     }
-
+    //获取用户所有需求
     @GetMapping("/user/{userId}")
     public ResponseEntity<Map<String, Object>> getRequestsByUser(@PathVariable Integer userId) {
         Map<String, Object> response = new HashMap<>();
@@ -53,24 +65,15 @@ public class ServiceRequestController {
         response.put("data", requests);
         return ResponseEntity.ok(response);
     }
-
-    @PostMapping
-    public ResponseEntity<Map<String, Object>> createRequest(@RequestBody ServiceRequest request) {
-        Map<String, Object> response = new HashMap<>();
-        serviceRequestService.create(request);
-        response.put("success", true);
-        response.put("message", "发布成功");
-        response.put("data", request);
-        return ResponseEntity.ok(response);
-    }
-
+    //更新需求
     @PutMapping("/{id}")
     public ResponseEntity<Map<String, Object>> updateRequest(@PathVariable Integer id,
                                                               @RequestBody ServiceRequest request) {
         Map<String, Object> response = new HashMap<>();
+        //将路径参数重的id设置到请求对象中
         request.setId(id);
         int rows = serviceRequestService.update(request);
-
+        //根据影响的行数判断结果
         if (rows == 0) {
             response.put("success", false);
             response.put("message", "更新失败：需求不存在或已被响应");
@@ -81,7 +84,7 @@ public class ServiceRequestController {
 
         return ResponseEntity.ok(response);
     }
-
+    //删除需求
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> deleteRequest(@PathVariable Integer id) {
         Map<String, Object> response = new HashMap<>();

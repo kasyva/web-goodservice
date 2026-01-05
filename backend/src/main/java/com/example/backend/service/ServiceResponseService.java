@@ -53,6 +53,7 @@ public class ServiceResponseService {
 
     public int updateStatus(Integer id, Integer status) {
         int rows = serviceResponseMapper.updateStatus(id, status);
+        //如果更新成功 并且 状态为1（接受），记录到成功服务表
         if (rows > 0 && status != null && status == 1) {
             recordSuccessfulService(id);
         }
@@ -64,17 +65,18 @@ public class ServiceResponseService {
     }
 
     private void recordSuccessfulService(Integer responseId) {
+        //查询响应详情
         ServiceResponse sr = serviceResponseMapper.findByIdWithDetails(responseId);
         if (sr == null) return;
 
         Integer requestId = sr.getRequestId();
         Integer responseUserId = sr.getUserId();
-
+        //查询需求详情
         ServiceRequest req = serviceRequestMapper.findByIdWithDetails(requestId);
         if (req == null) return;
 
         Integer requestUserId = req.getUserId();
-
+        //检查是否已经存在
         int exist = successfulServiceMapper.countByRequestAndResponse(requestId, responseId);
         if (exist == 0) {
             SuccessfulService ss = new SuccessfulService();

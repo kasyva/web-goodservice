@@ -415,17 +415,18 @@
 
 <script setup>
 import { reactive, ref, computed, onMounted } from 'vue'
+import { useStore } from 'vuex'
 import axios from '../axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ColumnSearch from "@/components/ColumnSearch.vue";
 import RegionFilter from "@/components/RegionFilter.vue";
 
+const store = useStore()
+
 const requests = ref([])
 const loading = ref(false)
 const showDialog = ref(false)
 const editingId = ref(null)
-const regions = ref([])
-const serviceTypes = ref([]) // 服务类型列表
 const imageFileList = ref([])
 const videoFileList = ref([])
 const formRef = ref(null) // 表单引用
@@ -433,6 +434,12 @@ const showResponsesDialog = ref(false)
 const currentRequestResponses = ref([])
 const currentRequestTitle = ref('')
 const currentRequestId = ref(null)
+
+// 从 store 获取服务类型和地域
+const serviceTypes = computed(() => store.state.serviceTypes)
+const regions = computed(() => store.state.regions)
+const serviceTypeFilters = computed(() => store.getters.serviceTypeFilters)
+const formRegionOptions = computed(() => store.getters.regionOptions)
 
 // 响应详情对话框
 const showResponseDetailDialog = ref(false)
@@ -474,14 +481,6 @@ const titleSearch = ref("");
 const regionValue = ref([]);
 const selectedServiceType = ref([]); // 选中的服务类型
 const selectedStatus = ref([]); // 选中的状态
-
-// 服务类型过滤（动态生成）
-const serviceTypeFilters = computed(() => {
-  return serviceTypes.value.map(t => ({
-    text: t.typeName,
-    value: t.typeName
-  }))
-})
 
 // 状态过滤
 const statusFilters = [
@@ -541,42 +540,6 @@ const regionOptions = computed(() => {
         value: reg,
         label: reg
       }));
-      cityArr.push({
-        value: c,
-        label: c,
-        children: regionArr
-      });
-    }
-    opts.push({
-      value: p,
-      label: p,
-      children: cityArr
-    });
-  }
-  return opts;
-});
-
-// 动态生成级联选项（用于表单对话框）
-const formRegionOptions = computed(() => {
-  const provMap = {};
-  
-  // 从regions数据构建级联结构
-  regions.value.forEach((r) => {
-    if (!r.province) return;
-    if (!provMap[r.province]) provMap[r.province] = {};
-    const city = r.city || "";
-    if (!provMap[r.province][city]) provMap[r.province][city] = [];
-    provMap[r.province][city].push({
-      value: r.id,
-      label: r.regionName,
-      regionId: r.id
-    });
-  });
-
-  const opts = [];
-  for (const [p, cityObj] of Object.entries(provMap)) {
-    const cityArr = [];
-    for (const [c, regionArr] of Object.entries(cityObj)) {
       cityArr.push({
         value: c,
         label: c,
@@ -794,8 +757,8 @@ const handleVideoLoaded = (event) => {
 const loadRequests = async () => {
   loading.value = true
   try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    const response = await axios.get(`/service-requests/user/${user.id}`)
+    const userId = store.getters.userId
+    const response = await axios.get(`/service-requests/user/${userId}`)
     if (response.data.success) {
       requests.value = response.data.data
     }
@@ -803,28 +766,6 @@ const loadRequests = async () => {
     ElMessage.error('加载失败：' + error.message)
   } finally {
     loading.value = false
-  }
-}
-
-const loadRegions = async () => {
-  try {
-    const response = await axios.get('/regions')
-    if (response.data.success) {
-      regions.value = response.data.data
-    }
-  } catch (error) {
-    console.error('加载地域失败', error)
-  }
-}
-
-const loadServiceTypes = async () => {
-  try {
-    const response = await axios.get('/service-types')
-    if (response.data.success) {
-      serviceTypes.value = response.data.data
-    }
-  } catch (error) {
-    console.error('加载服务类型失败', error)
   }
 }
 
@@ -963,9 +904,9 @@ const handleSubmit = async () => {
     if (valid) {
       try {
         //构建请求数据
-        const user = JSON.parse(localStorage.getItem('user'))
+        const userId = store.getters.userId
         const payload = {
-          userId: user.id,
+          userId: userId,
           regionId: form.regionId,
           serviceType: form.serviceType,
           title: form.title,
@@ -1010,9 +951,8 @@ const handleSubmit = async () => {
 }
 
 onMounted(() => {
+  store.dispatch('initCommonData')
   loadRequests()
-  loadRegions()
-  loadServiceTypes()
 })
 </script>
 

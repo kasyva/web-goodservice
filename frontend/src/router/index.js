@@ -1,4 +1,5 @@
 import {createRouter, createWebHistory} from 'vue-router'
+import store from '../store'
 import LoginPage from '../views/LoginPage.vue'
 import HomePage from '../views/HomePage.vue'
 import ProfilePage from '../views/ProfilePage.vue'
@@ -28,8 +29,8 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-    const user = localStorage.getItem('user')
-    if (to.path !== '/login' && to.path !== '/register' && !user) {
+    const isLoggedIn = store.getters.isLoggedIn
+    if (to.path !== '/login' && to.path !== '/register' && !isLoggedIn) {
         next('/login')
     } else {
         next()

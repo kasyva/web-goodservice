@@ -44,9 +44,11 @@
 
 <script setup>
 import { reactive, ref, onMounted } from 'vue'
+import { useStore } from 'vuex'
 import axios from '../axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
+const store = useStore()
 const userFormRef = ref(null)
 const originalUser = reactive({})
 
@@ -133,11 +135,11 @@ const rules = reactive({
 })
 
 const loadUser = async () => {
-  const stored = JSON.parse(localStorage.getItem('user') || '{}')
-  if (!stored.id) return
+  const userId = store.getters.userId
+  if (!userId) return
 
   try {
-    const res = await axios.get(`/users/${stored.id}`)
+    const res = await axios.get(`/users/${userId}`)
     if (res.data.success) {
       const userData = res.data.data
       // 更新表单数据
@@ -257,14 +259,16 @@ const handleSave = async () => {
     const response = await axios.put(`/users/${formData.id}`, updateData)
     if (response.data.success) {
       ElMessage.success('更新成功')
-      // 更新 localStorage
-      const updatedUser = {
+      // 更新 store
+      store.dispatch('updateUser', {
+        phone: formData.phone,
+        userProfile: formData.userProfile
+      })
+      Object.assign(originalUser, {
         ...originalUser,
         phone: formData.phone,
         userProfile: formData.userProfile
-      }
-      localStorage.setItem('user', JSON.stringify(updatedUser))
-      Object.assign(originalUser, updatedUser)
+      })
       // 清空密码字段
       formData.oldPassword = ''
       formData.newPassword = ''

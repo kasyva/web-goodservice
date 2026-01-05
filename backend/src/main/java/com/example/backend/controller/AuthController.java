@@ -27,14 +27,15 @@ public class AuthController {
 
         Map<String, Object> response = new HashMap<>();
 
+        //查询用户
         User user = authService.findByUsername(username);
-
+        //验证用户名和密码
         if (user == null || !authService.validatePassword(password, user.getPassword())) {
             response.put("success", false);
             response.put("message", "用户名或密码错误");
             return ResponseEntity.ok(response);
         }
-
+        //验证登录类型权限
         boolean isAdmin = authService.isAdmin(user.getUserType());
 
         if ("system".equals(loginType) && !isAdmin) {
@@ -76,7 +77,7 @@ public class AuthController {
             response.put("message", "密码不符合要求：至少6位，包含至少两个数字，不能全大写或全小写");
             return ResponseEntity.ok(response);
         }
-
+        //创建用户对象并注册
         try {
             User user = new User();
             user.setUsername(username);

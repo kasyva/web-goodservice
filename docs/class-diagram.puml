@@ -1,5 +1,6 @@
 @startuml 好服务平台类图
 
+' 样式设置
 skinparam classAttributeIconSize 0
 skinparam class {
     BackgroundColor White
@@ -10,80 +11,257 @@ skinparam class {
 ' ========== 实体类 ==========
 
 class User {
-    - id: Integer
-    - username: String
-    - password: String
-    - userType: String
-    - realName: String
-    - phone: String
-    - userProfile: String
-    - createTime: LocalDateTime
-    - updateTime: LocalDateTime
-}
-
-class Region {
-    - id: Integer
-    - regionCode: String
-    - regionName: String
-    - city: String
-    - province: String
-}
-
-class ServiceType {
-    - id: Integer
-    - typeCode: String
-    - typeName: String
-    - description: String
+    - Integer id
+    - String username
+    - String password
+    - String userType
+    - String realName
+    - String phone
+    - String userProfile
+    - LocalDateTime createTime
+    - LocalDateTime updateTime
+    - List<ServiceRequest> serviceRequests
+    - List<ServiceResponse> serviceResponses
+    --
+    + getId(): Integer
+    + setId(Integer): void
+    + getUsername(): String
+    + setUsername(String): void
+    + getPassword(): String
+    + setPassword(String): void
+    + getUserType(): String
+    + setUserType(String): void
+    + getRealName(): String
+    + setRealName(String): void
+    + getPhone(): String
+    + setPhone(String): void
+    + getUserProfile(): String
+    + setUserProfile(String): void
+    + getCreateTime(): LocalDateTime
+    + setCreateTime(LocalDateTime): void
+    + getUpdateTime(): LocalDateTime
+    + setUpdateTime(LocalDateTime): void
+    + getServiceRequests(): List<ServiceRequest>
+    + setServiceRequests(List<ServiceRequest>): void
+    + getServiceResponses(): List<ServiceResponse>
+    + setServiceResponses(List<ServiceResponse>): void
 }
 
 class ServiceRequest {
-    - id: Integer
-    - userId: Integer
-    - regionId: Integer
-    - serviceType: String
-    - title: String
-    - description: String
-    - requiredTime: LocalDateTime
-    - imageFiles: String
-    - videoFiles: String
-    - status: Integer
-    - createTime: LocalDateTime
-    - updateTime: LocalDateTime
+    - Integer id
+    - Integer userId
+    - Integer regionId
+    - String serviceType
+    - String title
+    - String description
+    - LocalDateTime requiredTime
+    - String imageFiles
+    - String videoFiles
+    - Integer status
+    - LocalDateTime createTime
+    - LocalDateTime updateTime
+    - String currentStatus
+    - User user
+    - Region region
+    - List<ServiceResponse> responses
+    --
+    + getId(): Integer
+    + setId(Integer): void
+    + getUserId(): Integer
+    + setUserId(Integer): void
+    + getRegionId(): Integer
+    + setRegionId(Integer): void
+    + getServiceType(): String
+    + setServiceType(String): void
+    + getTitle(): String
+    + setTitle(String): void
+    + getDescription(): String
+    + setDescription(String): void
+    + getRequiredTime(): LocalDateTime
+    + setRequiredTime(LocalDateTime): void
+    + getImageFiles(): String
+    + setImageFiles(String): void
+    + getVideoFiles(): String
+    + setVideoFiles(String): void
+    + getStatus(): Integer
+    + setStatus(Integer): void
+    + getCreateTime(): LocalDateTime
+    + setCreateTime(LocalDateTime): void
+    + getUpdateTime(): LocalDateTime
+    + setUpdateTime(LocalDateTime): void
+    + getCurrentStatus(): String
+    + setCurrentStatus(String): void
+    + getUser(): User
+    + setUser(User): void
+    + getRegion(): Region
+    + setRegion(Region): void
+    + getResponses(): List<ServiceResponse>
+    + setResponses(List<ServiceResponse>): void
 }
 
 class ServiceResponse {
-    - id: Integer
-    - requestId: Integer
-    - userId: Integer
-    - description: String
-    - imageFiles: String
-    - videoFiles: String
-    - status: Integer
-    - createTime: LocalDateTime
-    - updateTime: LocalDateTime
+    - Integer id
+    - Integer requestId
+    - Integer userId
+    - String description
+    - String imageFiles
+    - String videoFiles
+    - Integer status
+    - LocalDateTime createTime
+    - LocalDateTime updateTime
+    - ServiceRequest request
+    - User user
+    --
+    + getId(): Integer
+    + setId(Integer): void
+    + getRequestId(): Integer
+    + setRequestId(Integer): void
+    + getUserId(): Integer
+    + setUserId(Integer): void
+    + getDescription(): String
+    + setDescription(String): void
+    + getImageFiles(): String
+    + setImageFiles(String): void
+    + getVideoFiles(): String
+    + setVideoFiles(String): void
+    + getStatus(): Integer
+    + setStatus(Integer): void
+    + getCreateTime(): LocalDateTime
+    + setCreateTime(LocalDateTime): void
+    + getUpdateTime(): LocalDateTime
+    + setUpdateTime(LocalDateTime): void
+    + getRequest(): ServiceRequest
+    + setRequest(ServiceRequest): void
+    + getUser(): User
+    + setUser(User): void
 }
 
 class SuccessfulService {
-    - id: Integer
-    - requestId: Integer
-    - requestUserId: Integer
-    - responseId: Integer
-    - responseUserId: Integer
-    - acceptDate: LocalDate
+    - Integer id
+    - Integer requestId
+    - Integer requestUserId
+    - Integer responseId
+    - Integer responseUserId
+    - LocalDate acceptDate
+    - ServiceRequest request
+    - User requestUser
+    - ServiceResponse response
+    - User responseUser
+    --
+    + getId(): Integer
+    + setId(Integer): void
+    + getRequestId(): Integer
+    + setRequestId(Integer): void
+    + getRequestUserId(): Integer
+    + setRequestUserId(Integer): void
+    + getResponseId(): Integer
+    + setResponseId(Integer): void
+    + getResponseUserId(): Integer
+    + setResponseUserId(Integer): void
+    + getAcceptDate(): LocalDate
+    + setAcceptDate(LocalDate): void
+    + getRequest(): ServiceRequest
+    + setRequest(ServiceRequest): void
+    + getRequestUser(): User
+    + setRequestUser(User): void
+    + getResponse(): ServiceResponse
+    + setResponse(ServiceResponse): void
+    + getResponseUser(): User
+    + setResponseUser(User): void
 }
 
-' ========== 关联关系 ==========
+class Region {
+    - Integer id
+    - String regionCode
+    - String regionName
+    - String city
+    - String province
+    - List<ServiceRequest> serviceRequests
+    --
+    + getId(): Integer
+    + setId(Integer): void
+    + getRegionCode(): String
+    + setRegionCode(String): void
+    + getRegionName(): String
+    + setRegionName(String): void
+    + getCity(): String
+    + setCity(String): void
+    + getProvince(): String
+    + setProvince(String): void
+    + getServiceRequests(): List<ServiceRequest>
+    + setServiceRequests(List<ServiceRequest>): void
+}
 
-User "1" --> "*" ServiceRequest : 发布需求
-User "1" --> "*" ServiceResponse : 提交响应
+class ServiceType {
+    - Integer id
+    - String typeCode
+    - String typeName
+    - String description
+    --
+    + getId(): Integer
+    + setId(Integer): void
+    + getTypeCode(): String
+    + setTypeCode(String): void
+    + getTypeName(): String
+    + setTypeName(String): void
+    + getDescription(): String
+    + setDescription(String): void
+}
 
-Region "1" --> "*" ServiceRequest : 所属地区
+' ========== 关系 ==========
 
-ServiceRequest "1" --> "*" ServiceResponse : 收到响应
+' User 与 ServiceRequest 的关系（一对多）
+User "1" -- "0..*" ServiceRequest : 发布 >
 
-SuccessfulService "*" --> "1" ServiceRequest : 关联需求
-SuccessfulService "*" --> "1" ServiceResponse : 关联响应
-SuccessfulService "*" --> "1" User : 需求方
-SuccessfulService "*" --> "1" User : 响应方
+' User 与 ServiceResponse 的关系（一对多）
+User "1" -- "0..*" ServiceResponse : 提交 >
+
+' ServiceRequest 与 ServiceResponse 的关系（一对多）
+ServiceRequest "1" -- "0..*" ServiceResponse : 收到 >
+
+' Region 与 ServiceRequest 的关系（一对多）
+Region "1" -- "0..*" ServiceRequest : 包含 >
+
+' SuccessfulService 与 ServiceRequest 的关系（多对一）
+SuccessfulService "0..*" -- "1" ServiceRequest : 关联需求 >
+
+' SuccessfulService 与 ServiceResponse 的关系（多对一）
+SuccessfulService "0..*" -- "1" ServiceResponse : 关联响应 >
+
+' SuccessfulService 与 User 的关系（需求发布者，多对一）
+SuccessfulService "0..*" -- "1" User : 需求发布者 >
+
+' SuccessfulService 与 User 的关系（响应提交者，多对一）
+SuccessfulService "0..*" -- "1" User : 响应提交者 >
+
+note right of User
+  用户实体
+  包含用户基本信息和关联的需求、响应列表
+end note
+
+note right of ServiceRequest
+  服务需求实体
+  包含需求详情、状态和关联的用户、地区、响应
+end note
+
+note right of ServiceResponse
+  服务响应实体
+  包含响应详情、状态和关联的需求、用户
+end note
+
+note right of SuccessfulService
+  成功服务记录实体
+  记录已完成的服务匹配信息
+end note
+
+note right of Region
+  地区实体
+  包含地区信息和关联的服务需求
+end note
+
+note right of ServiceType
+  服务类型实体
+  定义可用的服务类型
+end note
 
 @enduml

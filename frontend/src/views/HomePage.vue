@@ -8,6 +8,7 @@
 <script setup>
 import {ref, computed} from "vue";
 import {useRouter} from "vue-router";
+import { useStore } from 'vuex'
 
 import BaseLayout from "@/components/Layout/BaseLayout.vue";
 import SidebarHome from "@/components/Layout/SidebarHome.vue";
@@ -21,20 +22,21 @@ import StatisticsSummaryPage from "@/views/StatisticsSummaryPage.vue";
 import StatisticsDetailsPage from "@/views/StatisticsDetailsPage.vue";
 import ProfilePage from "@/views/ProfilePage.vue";
 
+const store = useStore()
+const router = useRouter()
+
 // 登录用户类型信息
-const userInfo = JSON.parse(localStorage.getItem("user") || "{}");
-const loginType = userInfo.type || "user";
+const loginType = computed(() => store.getters.userType)
 
 // 左侧菜单状态
-const activeTab = ref(loginType === "system" ? "all-requests" : "my-requests");
+const activeTab = ref(store.getters.isAdmin ? "all-requests" : "my-requests");
 
 const sidebarProps = computed(() => ({
   activeIndex: activeTab.value,
-  loginType,
+  loginType: loginType.value,
   onSelect: (key) => {
     if (key === "logout") {
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
+      store.dispatch('logout')
       router.push("/login");
       return;
     }
@@ -63,9 +65,6 @@ const currentView = computed(() => {
       return AllRequestsPage;
   }
 });
-
-
-const router = useRouter();
 </script>
 
 <style scoped>

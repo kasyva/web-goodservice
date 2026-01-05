@@ -477,10 +477,14 @@
 
 <script setup>
 import {reactive, ref, computed, onMounted, watch} from "vue";
+import { useStore } from 'vuex'
 import axios from "../axios";
 import {ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox} from "element-plus";
 import ColumnSearch from "@/components/ColumnSearch.vue";
 import RegionFilter from "@/components/RegionFilter.vue";
+
+const store = useStore()
+const userId = computed(() => store.getters.userId)
 
 const activeTab = ref('all-responses')
 
@@ -512,8 +516,7 @@ const loadRequests = async () => {
 const loadResponses = async () => {
   loading.value = true
   try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    const response = await axios.get(`/service-responses/user/${user.id}`)
+    const response = await axios.get(`/service-responses/user/${userId.value}`)
     if (response.data.success) {
       responses.value = response.data.data
     }
@@ -526,8 +529,7 @@ const loadResponses = async () => {
 
 const loadAcceptedServices = async () => {
   try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    const response = await axios.get(`/service-responses/user/${user.id}`)
+    const response = await axios.get(`/service-responses/user/${userId.value}`)
     if (response.data.success) {
       acceptedServices.value = response.data.data.filter(item => item.status === 1)
     }
@@ -1027,8 +1029,7 @@ const respondVideoFileList = ref([]);
 
 // 判断是否是自己发布的需求
 const isOwnRequest = (row) => {
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  return row.userId === user.id;
+  return row.userId === userId.value;
 };
 
 const handleRespond = (row) => {
@@ -1092,10 +1093,9 @@ const handleRespondVideoRemove = (file, fileList) => {
 
 const handleSubmitResponse = async () => {
   try {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
     const requestData = {
       requestId: selectedRequest.value.id,
-      userId: user.id,
+      userId: userId.value,
       description: responseForm.value.description,
       imageFiles: responseForm.value.imageFiles,
       videoFiles: responseForm.value.videoFiles,

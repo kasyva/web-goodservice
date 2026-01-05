@@ -217,11 +217,14 @@
 
 <script setup>
 import {ref, computed, onMounted} from "vue";
+import { useStore } from 'vuex'
 import axios from "../axios";
 import {ElDialog, ElMessage, ElMessageBox} from "element-plus";
 import ColumnSearch from "@/components/ColumnSearch.vue";
 import RegionFilter from "@/components/RegionFilter.vue";
 
+const store = useStore()
+const userId = computed(() => store.getters.userId)
 
 const requests = ref([]);
 const loading = ref(false);
@@ -251,8 +254,7 @@ const loadRequests = async () => {
 const loadResponses = async () => {
   loading.value = true
   try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    const response = await axios.get(`/service-responses/user/${user.id}`)
+    const response = await axios.get(`/service-responses/user/${userId.value}`)
     if (response.data.success) {
       responses.value = response.data.data
     }
@@ -265,8 +267,7 @@ const loadResponses = async () => {
 
 const loadAcceptedServices = async () => {
   try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    const response = await axios.get(`/service-responses/user/${user.id}`)
+    const response = await axios.get(`/service-responses/user/${userId.value}`)
     if (response.data.success) {
       acceptedServices.value = response.data.data.filter(item => item.status === 1)
     }

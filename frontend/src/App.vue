@@ -3,26 +3,21 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue'
+import { computed } from 'vue'
+import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
 export default {
   name: 'App',
   setup() {
+    const store = useStore()
     const route = useRoute()
-    const currentUser = ref(null)
+
+    const currentUser = computed(() => store.state.user)
 
     const showHeader = computed(() => {
       return route.path !== '/login' && route.path !== '/register'
     })
-
-    watch(
-      () => localStorage.getItem('user'),
-      (newUser) => {
-        currentUser.value = newUser ? JSON.parse(newUser) : null
-      },
-      { immediate: true }
-    )
 
     return {
       currentUser,

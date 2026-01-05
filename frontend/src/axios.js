@@ -1,4 +1,5 @@
 import axios from 'axios'
+import store from './store'
 
 const instance = axios.create({
   baseURL: 'http://localhost:8080/api',
@@ -7,7 +8,7 @@ const instance = axios.create({
 
 instance.interceptors.request.use(
   config => {
-    const token = localStorage.getItem('token')
+    const token = sessionStorage.getItem('token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -24,8 +25,7 @@ instance.interceptors.response.use(
   },
   error => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
+      store.dispatch('logout')
       window.location.href = '/login'
     }
     return Promise.reject(error)

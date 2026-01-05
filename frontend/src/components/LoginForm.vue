@@ -25,8 +25,11 @@
 <script setup>
 import {ref, computed} from "vue";
 import {useRouter} from "vue-router";
+import { useStore } from 'vuex'
 import {ElMessage} from "element-plus";
 import axios from "../axios";
+
+const store = useStore()
 
 // 接收 LoginPage 传入的类型
 const props = defineProps({
@@ -74,7 +77,7 @@ const handleLogin = async () => {
           ...response.data.data, // 后端返回的内容
           type: props.type       // "user" 或 "system"
         }
-        localStorage.setItem("user", JSON.stringify(userData));
+        store.dispatch('login', userData)
         ElMessage.success("登录成功");
         router.push("/home");
       } else {

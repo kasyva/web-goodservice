@@ -21,12 +21,16 @@ public class ServiceRequestService {
     }
 
     public List<ServiceRequest> findAll(String serviceType) {
+        //根据参数决定查询方式
         List<ServiceRequest> requests;
         if (serviceType != null && !serviceType.isEmpty()) {
+            //按照服务类型查询
             requests = serviceRequestMapper.findByServiceType(serviceType);
         } else {
+            //查询所有已发布需求
             requests = serviceRequestMapper.findByStatus(0);
         }
+        //计算每个需求当前状态
         calculateStatus(requests);
         return requests;
     }
@@ -67,6 +71,7 @@ public class ServiceRequestService {
         for (ServiceRequest req : requests) {
             List<ServiceResponse> responses = serviceResponseMapper.findByRequestId(req.getId());
             if (responses.stream().anyMatch(r -> r.getStatus() == 1)) {
+                //有响应且被接受
                 req.setCurrentStatus("已接受");
             } else {
                 req.setCurrentStatus("待服务");
