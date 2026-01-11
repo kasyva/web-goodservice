@@ -1,0 +1,215 @@
+# Implementation Plan
+
+- [x] 1. Initialize Qwik project and configure development environment
+  - [x] 1.1 Create Qwik project with Qwik City
+    - Run `npm create qwik@latest` to scaffold the project in `admin-qwik` directory
+    - Select "Empty App" template with TypeScript
+    - _Requirements: 7.1, 7.2_
+  - [x] 1.2 Configure Tailwind CSS
+    - Install Tailwind CSS and its dependencies
+    - Create `tailwind.config.js` with custom theme colors
+    - Configure PostCSS
+    - _Requirements: 5.1, 5.3_
+  - [x] 1.3 Set up project structure and base configuration
+    - Create directory structure: `components/`, `services/`, `types/`, `utils/`
+    - Configure Vite proxy for backend API (`http://localhost:8080/api`)
+    - Set up environment variables for API base URL
+    - _Requirements: All_
+  - [x] 1.4 Install testing dependencies
+    - Install Vitest, fast-check, and Qwik testing utilities
+    - Configure `vitest.config.ts`
+    - _Requirements: Testing Strategy_
+
+- [x] 2. Implement TypeScript types and utility functions
+  - [x] 2.1 Create TypeScript type definitions
+    - Define `User`, `ServiceRequest`, `ServiceResponse`, `Region`, `ServiceType` interfaces in `src/types/index.ts`
+    - Define API response wrapper types
+    - _Requirements: 1.1, 2.1, 3.1_
+  - [x] 2.2 Implement validation utility functions
+    - Create `src/utils/validation.ts` with phone validation, required field validation
+    - _Requirements: 1.3_
+  - [ ]* 2.3 Write property test for phone validation
+    - **Property 2: User Input Validation**
+    - **Validates: Requirements 1.3**
+  - [x] 2.4 Implement formatting utility functions
+    - Create `src/utils/format.ts` with date formatting, status code mapping
+    - _Requirements: 1.1, 2.1, 3.1_
+  - [ ]* 2.5 Write unit tests for utility functions
+    - Test date formatting with various input formats
+    - Test status code to text mapping
+    - _Requirements: 1.1, 2.1_
+
+- [x] 3. Implement API service layer
+  - [x] 3.1 Create base API service with fetch wrapper
+    - Implement `src/services/api.ts` with GET, POST, PUT, DELETE methods
+    - Add authentication token injection
+    - Add error handling and response parsing
+    - _Requirements: 6.2, 7.3_
+  - [x] 3.2 Implement auth service
+    - Create `src/services/auth.ts` with login, logout, getCurrentUser, isAuthenticated
+    - Use localStorage for session persistence
+    - _Requirements: 6.1, 6.2, 6.3, 6.4_
+  - [x] 3.3 Implement users service
+    - Create `src/services/users.ts` with getAll, getById, update methods
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [x] 3.4 Implement service requests service
+    - Create `src/services/requests.ts` with getAll, getById, updateStatus, filter methods
+    - _Requirements: 2.1, 2.2, 2.3, 2.4_
+  - [x] 3.5 Implement service responses service
+    - Create `src/services/responses.ts` with getAll, getById, filter methods
+    - _Requirements: 3.1, 3.2, 3.3_
+  - [x] 3.6 Implement statistics service
+    - Create `src/services/statistics.ts` with getSummary, getMonthly, getByRegion, getByServiceType methods
+    - _Requirements: 4.1, 4.2, 4.3, 4.4_
+  - [ ]* 3.7 Write unit tests for API service layer
+    - Test request building and response parsing
+    - Test error handling scenarios
+    - _Requirements: 7.3_
+
+- [x] 4. Implement reusable UI components
+  - [x] 4.1 Create Table component
+    - Implement `src/components/ui/table.tsx` with column configuration, loading state, row click handler
+    - Support custom cell renderers
+    - _Requirements: 1.1, 2.1, 3.1_
+  - [ ]* 4.2 Write property test for table display completeness
+    - **Property 1: User List Display Completeness**
+    - **Property 4: Service Request List Display Completeness**
+    - **Property 7: Service Response List Display Completeness**
+    - **Validates: Requirements 1.1, 2.1, 3.1**
+  - [x] 4.3 Create Pagination component
+    - Implement `src/components/ui/pagination.tsx` with page controls and page size selector
+    - _Requirements: 1.4_
+  - [ ]* 4.4 Write property test for pagination threshold
+    - **Property 3: Pagination Threshold**
+    - **Validates: Requirements 1.4**
+  - [x] 4.5 Create StatCard component
+    - Implement `src/components/ui/stat-card.tsx` for statistics summary display
+    - _Requirements: 4.1_
+  - [x] 4.6 Create Modal component
+    - Implement `src/components/ui/modal.tsx` for detail views and edit forms
+    - _Requirements: 1.2, 2.3, 3.2_
+  - [x] 4.7 Create Button component
+    - Implement `src/components/ui/button.tsx` with variants (primary, secondary, danger)
+    - _Requirements: All_
+  - [x] 4.8 Create Loading component
+    - Implement `src/components/ui/loading.tsx` for loading states
+    - _Requirements: 7.3_
+  - [ ]* 4.9 Write property test for loading state display
+    - **Property 11: Loading State Display**
+    - **Validates: Requirements 7.3**
+
+- [x] 5. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 6. Implement layout components
+  - [x] 6.1 Create Sidebar navigation component
+    - Implement `src/components/layout/sidebar.tsx` with navigation items
+    - Add active state highlighting
+    - _Requirements: 5.1, 5.2_
+  - [x] 6.2 Create Header component
+    - Implement `src/components/layout/header.tsx` with user info and logout button
+    - Add hamburger menu toggle for mobile
+    - _Requirements: 5.3, 5.4_
+  - [x] 6.3 Create main layout with responsive sidebar
+    - Implement `src/routes/layout.tsx` combining sidebar and header
+    - Add responsive behavior for viewport < 768px
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+
+- [x] 7. Implement authentication flow
+  - [x] 7.1 Create login page
+    - Implement `src/routes/login/index.tsx` with login form
+    - Add form validation and error display
+    - Redirect to dashboard on success
+    - _Requirements: 6.2_
+  - [x] 7.2 Implement authentication guard
+    - Create route guard to check authentication status
+    - Redirect unauthenticated users to login page
+    - _Requirements: 6.1, 6.4_
+  - [ ]* 7.3 Write property test for authentication guard
+    - **Property 10: Authentication Guard**
+    - **Validates: Requirements 6.1**
+  - [x] 7.4 Implement logout functionality
+    - Add logout handler to clear session and redirect
+    - _Requirements: 6.3_
+
+- [x] 8. Implement Users management page
+  - [x] 8.1 Create Users list page
+    - Implement `src/routes/users/index.tsx` with user table
+    - Add pagination support
+    - _Requirements: 1.1, 1.4_
+  - [x] 8.2 Implement user detail modal
+    - Show complete user information on row click
+    - _Requirements: 1.2_
+  - [x] 8.3 Implement user edit functionality
+    - Add edit form with validation
+    - Persist changes via API
+    - _Requirements: 1.3_
+
+- [x] 9. Implement Service Requests management page
+  - [x] 9.1 Create Service Requests list page
+    - Implement `src/routes/requests/index.tsx` with request table
+    - Display title, service type, region, status, creation time
+    - _Requirements: 2.1_
+  - [x] 9.2 Implement filter controls
+    - Add filter dropdowns for status, region, service type
+    - Update list on filter change
+    - _Requirements: 2.2_
+  - [ ]* 9.3 Write property test for filter result consistency
+    - **Property 5: Filter Result Consistency**
+    - **Validates: Requirements 2.2**
+  - [x] 9.4 Implement request detail modal
+    - Show request details with user info and responses
+    - _Requirements: 2.3_
+  - [x] 9.5 Implement status update functionality
+    - Add status change controls
+    - Update via API and reflect change
+    - _Requirements: 2.4_
+  - [ ]* 9.6 Write property test for status update reflection
+    - **Property 6: Status Update Reflection**
+    - **Validates: Requirements 2.4**
+
+- [x] 10. Implement Service Responses management page
+  - [x] 10.1 Create Service Responses list page
+    - Implement `src/routes/responses/index.tsx` with response table
+    - Display request title, responder name, status, creation time
+    - _Requirements: 3.1_
+  - [x] 10.2 Implement status filter
+    - Add filter dropdown for response status
+    - _Requirements: 3.3_
+  - [ ]* 10.3 Write property test for response filter consistency
+    - **Property 8: Response Filter Consistency**
+    - **Validates: Requirements 3.3**
+  - [x] 10.4 Implement response detail modal
+    - Show response content, media files, linked request info
+    - _Requirements: 3.2_
+
+- [x] 11. Implement Statistics page
+  - [x] 11.1 Create Statistics summary page
+    - Implement `src/routes/statistics/index.tsx` with summary cards
+    - Display total users, requests, responses, successful services
+    - _Requirements: 4.1_
+  - [x] 11.2 Implement date range selector
+    - Add date picker for start and end dates
+    - Update statistics on date change
+    - _Requirements: 4.2_
+  - [ ]* 11.3 Write property test for date range filtering
+    - **Property 9: Date Range Statistics Filtering**
+    - **Validates: Requirements 4.2**
+  - [x] 11.4 Implement regional statistics display
+    - Show breakdown by province and city
+    - _Requirements: 4.3_
+  - [x] 11.5 Implement service type chart
+    - Create pie chart or bar chart for service type distribution
+    - _Requirements: 4.4_
+
+- [x] 12. Implement index route and final integration
+  - [x] 12.1 Create index route redirect
+    - Implement `src/routes/index.tsx` to redirect to users page or login
+    - _Requirements: 5.1, 6.1_
+  - [x] 12.2 Final integration and navigation testing
+    - Verify all routes work correctly
+    - Test navigation between pages
+    - _Requirements: 5.2_
+
+- [x] 13. Final Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
